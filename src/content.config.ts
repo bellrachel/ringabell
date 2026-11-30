@@ -131,6 +131,7 @@ const microcopy = defineCollection({
       messagePlaceholder: variant,
       submit: variant,
       success: variant,
+      emailInvalid: variant,
       error: variant,
     }),
     calendly: z.object({

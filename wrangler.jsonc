@@ -1,0 +1,28 @@
+// Cloudflare Workers config. The site is built to ./dist by `npm run build`
+// and served as static assets. The Worker runs first on every request so it
+// can redirect www and the old domain to byrachelbell.com.
+// Secrets (set in the Cloudflare dashboard, never here): CONTACT_TO.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "ringabell",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    "html_handling": "auto-trailing-slash",
+    "run_worker_first": true
+  },
+  "send_email": [{ "name": "EMAIL" }],
+  "vars": {
+    "CONTACT_FROM": "form@byrachelbell.com"
+  },
+  "routes": [
+    { "pattern": "byrachelbell.com", "custom_domain": true },
+    { "pattern": "www.byrachelbell.com", "custom_domain": true },
+    { "pattern": "ringabell.co.il", "custom_domain": true },
+    { "pattern": "www.ringabell.co.il", "custom_domain": true }
+  ],
+  "observability": { "enabled": true }
+}

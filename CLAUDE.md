@@ -1,6 +1,7 @@
 # ringabell
 
-Public repo for ringabell.co.il: an Astro static site on Netlify.
+Public repo for byrachelbell.com (formerly ringabell.co.il): an Astro static
+site served by a Cloudflare Worker (`worker/index.ts`, `wrangler.jsonc`).
 
 ## Hard rules
 - This repo is PUBLIC. Never add email addresses, client names or
@@ -42,11 +43,16 @@ Public repo for ringabell.co.il: an Astro static site on Netlify.
 - `robots.txt` allows all crawlers.
 
 ## Forms and analytics
-- The contact form uses Netlify Forms; the notification address is set in
-  the Netlify dashboard only.
+- The contact form posts to `/api/contact` in the Worker, which emails it
+  through Cloudflare Email Routing. The recipient is the `CONTACT_TO`
+  secret, set in the Cloudflare dashboard only.
+- The Worker 301-redirects every host except byrachelbell.com (www and the
+  old ringabell.co.il) to byrachelbell.com.
 - Analytics go through `track()` in `src/scripts/analytics.ts`. The
-  provider is Umami Cloud, enabled with the `PUBLIC_UMAMI_WEBSITE_ID` env
-  variable and counted only on the production domain.
+  provider is Umami Cloud, enabled with the `PUBLIC_UMAMI_WEBSITE_ID` build
+  variable in Cloudflare and counted only on the production domain.
 
 ## Commands
-- `npm run dev`, `npm run build`, `npm run check:facts`, `npm run preview`
+- `npm run dev`, `npm run build`, `npm run check:facts`
+- `npm run preview` runs the built site and the Worker locally (`wrangler dev`).
+- A push to `main` builds and deploys through Cloudflare Workers Builds.

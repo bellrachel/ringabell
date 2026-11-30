@@ -30,6 +30,9 @@ form:
   success:
     pro: Thanks. Your message is on its way, and I'll reply soon.
     fire: Bell rung. I heard it. Reply incoming.
+  emailInvalid:
+    pro: Please enter a valid email, like dana@company.com.
+    fire: That email won't ring. Try something like dana@company.com.
   error:
     pro: Something went wrong. Please try again, or book a call instead.
     fire: The bell didn't ring. Try again, or grab a slot on my calendar.

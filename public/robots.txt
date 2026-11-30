@@ -3,4 +3,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://ringabell.co.il/sitemap-index.xml
+Sitemap: https://byrachelbell.com/sitemap-index.xml

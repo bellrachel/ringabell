@@ -7,6 +7,7 @@
   --brand: #b01da3;
   --link: #0e79b2;
   --white: #ffffff;
+  --error: #b3261e; /* form validation text only; approved by the owner */
   --bg: #fbfef9;
   --chip: #f4eded;
   --yellow: #f9db6d; /* backgrounds and highlights only, never text */

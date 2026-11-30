@@ -1,6 +1,6 @@
 # Ring a Bell
 
-Source for [ringabell.co.il](https://ringabell.co.il), the personal site of Rachel Bell, Senior Product Manager for B2B SaaS, AI, and Product Ops.
+Source for [byrachelbell.com](https://byrachelbell.com), the personal site of Rachel Bell, Senior Product Manager for B2B SaaS, AI, and Product Ops.
 
 The site has two modes with identical facts: **Pro** (default) and **On Fire** (same facts, more playful wording). Add `?mode=fire` to a link to open it in On Fire.
 
@@ -38,4 +38,4 @@ Wrap words in `==double equals==` for a yellow highlight.
 
 ## Built with
 
-Astro, plain CSS, Netlify (hosting and forms).
+Astro, plain CSS, a Cloudflare Worker (hosting and the contact form).

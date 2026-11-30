@@ -1,4 +1,4 @@
-// Progressive enhancement for the Netlify contact form. Without JavaScript the
+// Progressive enhancement for the contact form (handled by worker/index.ts). Without JavaScript the
 // form posts normally and lands on /thanks/. With it, the message is sent in
 // place and the result is shown in the current voice.
 
@@ -16,25 +16,61 @@ document.addEventListener('click', (event) => {
   if ([...select.options].some((option) => option.value === topic)) select.value = topic;
 });
 
+// Same pattern as the Worker (worker/index.ts). Stricter than the browser's
+// own check, which accepts addresses like "dana@company".
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
 if (form) {
   const success = form.querySelector<HTMLElement>('[data-form-success]');
   const error = form.querySelector<HTMLElement>('[data-form-error]');
   const submit = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+  const email = form.querySelector<HTMLInputElement>('input[name="email"]');
+  const emailError = form.querySelector<HTMLElement>('[data-email-error]');
+
+  // With JavaScript, the email error is shown inline under the field instead
+  // of the browser's bubble. Without it, the browser's own check still runs.
+  form.noValidate = true;
+
+  const setEmailError = (show: boolean) => {
+    if (emailError) emailError.hidden = !show;
+    email?.setAttribute('aria-invalid', String(show));
+  };
+  email?.addEventListener('input', () => {
+    if (emailError && !emailError.hidden && EMAIL_PATTERN.test(email.value.trim())) setEmailError(false);
+  });
 
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
     if (success) success.hidden = true;
     if (error) error.hidden = true;
+
+    if (email && !EMAIL_PATTERN.test(email.value.trim())) {
+      setEmailError(true);
+      email.focus();
+      return;
+    }
+    setEmailError(false);
+    // Any other required field (the name) uses the browser's own message.
+    if (!form.reportValidity()) return;
+
     if (submit) submit.disabled = true;
 
     try {
       const body = new URLSearchParams(new FormData(form) as unknown as Record<string, string>);
-      const response = await fetch('/', {
+      const response = await fetch(form.action, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded', Accept: 'application/json' },
         body: body.toString(),
       });
-      if (!response.ok) throw new Error(`Form responded ${response.status}`);
+      if (!response.ok) {
+        const result = (await response.json().catch(() => null)) as { error?: string } | null;
+        if (result?.error === 'invalid-email') {
+          setEmailError(true);
+          email?.focus();
+          return;
+        }
+        throw new Error(`Form responded ${response.status}`);
+      }
       form.reset();
       if (success) success.hidden = false;
       track('contact_sent');
