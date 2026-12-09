@@ -1,0 +1,36 @@
+# /pics: a keyboard-friendly carousel of old-school objects.
+# Draft copy: edit freely. `file` is the image name in src/assets/pics/.
+title: Pics · Rachel Bell
+heading:
+  pro: Does this ring a bell?
+  fire: ==Ding.== Does this ring a bell?
+intro:
+  pro: A few objects from before everything lived in one phone.
+  fire: Before apps, we had objects. Use ← and → to flip through.
+carouselLabel: Photo carousel
+previous: Previous photo
+next: Next photo
+# {n} and {total} are filled in by the page.
+counter: '{n} / {total}'
+slideLabel: '{n} of {total}'
+items:
+  - file: 01-tv-antenna.jpg
+    alt: Rabbit-ears TV antenna on top of a wooden TV console
+  - file: 02-record-player.jpg
+    alt: Wooden portable record player with a vinyl record on the platter
+  - file: 03-radio.jpg
+    alt: Portable AM/FM transistor radio with its antenna up
+  - file: 04-postcard.jpg
+    alt: Postmarked envelope next to an old postcard of the Jerusalem Old City
+  - file: 05-alarm-clock.jpg
+    alt: Chrome twin-bell alarm clock on a wooden nightstand
+  - file: 06-phone-token.jpg
+    alt: A hand holding a telephone token in front of a public payphone
+  - file: 07-film-roll.jpg
+    alt: A roll of 35mm film beside its canister and box
+  - file: 08-cassette.jpg
+    alt: Cassette tape with a pencil in one reel, ready to rewind
+  - file: 09-rotary-phone.jpg
+    alt: Green rotary-dial telephone with a coiled cord
+  - file: 10-walkman.jpg
+    alt: Blue cassette Walkman with orange foam headphones
