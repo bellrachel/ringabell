@@ -24,5 +24,16 @@
     { "pattern": "ringabell.co.il", "custom_domain": true },
     { "pattern": "www.ringabell.co.il", "custom_domain": true }
   ],
-  "observability": { "enabled": true }
+  "observability": { "enabled": true },
+  // Branch previews (Workers Builds runs `wrangler preview` on non-main
+  // branches). They get a *.workers.dev URL, which the Worker serves without
+  // redirecting. CONTACT_TO is a production-only secret, so the form in a
+  // preview answers "not-configured" and never sends real email.
+  "preview_urls": true,
+  "previews": {
+    "vars": {
+      "CONTACT_FROM": "form@byrachelbell.com"
+    },
+    "send_email": [{ "name": "EMAIL" }]
+  }
 }
