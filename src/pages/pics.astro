@@ -21,7 +21,7 @@ const slides = copy.items.map((item, i) => {
 });
 ---
 
-<Base title={copy.title} description={plain(pick(copy.intro))}>
+<Base title={copy.title} description={plain(pick(copy.intro))} noindex>
   <Header base="/" />
   <main class="pics wrap">
     <h1 class="display"><ModeText value={copy.heading} /></h1>
