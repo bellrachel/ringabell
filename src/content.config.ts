@@ -145,4 +145,20 @@ const microcopy = defineCollection({
   }),
 });
 
-export const collections = { roles, achievements, cards, offers, sections, lab, site, microcopy };
+/** The /pics page: carousel copy and the photos, in order. */
+const pics = defineCollection({
+  loader: yamlFile('pics'),
+  schema: z.object({
+    title: z.string(),
+    heading: variant,
+    intro: variant,
+    carouselLabel: z.string(),
+    previous: z.string(),
+    next: z.string(),
+    counter: z.string(),
+    slideLabel: z.string(),
+    items: z.array(z.object({ file: z.string(), alt: z.string() })).min(1),
+  }),
+});
+
+export const collections = { roles, achievements, cards, offers, sections, lab, site, microcopy, pics };
