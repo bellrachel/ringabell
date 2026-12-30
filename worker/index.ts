@@ -5,6 +5,12 @@
 // Cloudflare dashboard only; it must never appear in this repo.
 
 import { EmailMessage } from 'cloudflare:email';
+import { parse } from 'yaml';
+// The topics come from the same file the form is built from (one source of
+// truth). Wrangler imports .yaml files as text; see "rules" in wrangler.jsonc.
+import microcopy from '../src/content/microcopy.yaml';
+
+const TOPICS: readonly string[] = parse(microcopy).form.topics;
 
 interface Env {
   ASSETS: { fetch(request: Request): Promise<Response> };
@@ -60,12 +66,16 @@ async function handleContact(request: Request, env: Env, url: URL): Promise<Resp
   // Same pattern as src/scripts/form.ts, so the page catches it first.
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(fields.email)) return fail(400, 'invalid-email');
   if (!fields.name) return fail(400, 'invalid');
+  // Bots post straight to this endpoint with no topic. Every real submission
+  // has one, because the select has no empty option. No fake success here:
+  // the page shows its error message.
+  if (!TOPICS.includes(fields.topic)) return fail(400, 'invalid-topic');
   if (!env.CONTACT_TO || !env.CONTACT_FROM) return fail(500, 'not-configured');
 
   const text = [
     `Name: ${fields.name}`,
     `Email: ${fields.email}`,
-    `Topic: ${fields.topic || '-'}`,
+    `Topic: ${fields.topic}`,
     '',
     fields.message || '(no message)',
     '',
@@ -76,7 +86,7 @@ async function handleContact(request: Request, env: Env, url: URL): Promise<Resp
     from: `Website form <${env.CONTACT_FROM}>`,
     to: env.CONTACT_TO,
     replyTo: fields.email,
-    subject: `New message from ${fields.name}${fields.topic ? ` · ${fields.topic}` : ''}`,
+    subject: `New message from ${fields.name} · ${fields.topic}`,
     domain: env.CONTACT_FROM.split('@')[1] ?? url.hostname,
     text,
   });

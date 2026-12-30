@@ -14,6 +14,9 @@
     "html_handling": "auto-trailing-slash",
     "run_worker_first": true
   },
+  // Lets worker/index.ts import src/content/microcopy.yaml as text, so the
+  // contact topics have one source of truth.
+  "rules": [{ "type": "Text", "globs": ["**/*.yaml"], "fallthrough": true }],
   "send_email": [{ "name": "EMAIL" }],
   "vars": {
     "CONTACT_FROM": "form@byrachelbell.com"
