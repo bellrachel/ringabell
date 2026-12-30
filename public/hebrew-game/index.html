@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>עברית שפה קשה?</title>
+<meta name="description" content="משחק ליום העברית: שמות מותגים תורגמו לעברית כפשוטם. תזהו את המקור?">
+<meta name="theme-color" content="#0038b8">
+<meta property="og:type" content="website">
+<meta property="og:title" content="עברית שפה קשה?">
+<meta property="og:description" content="שמות מותגים תורגמו לעברית כפשוטם. תזהו את המקור?">
+<meta property="og:url" content="https://byrachelbell.com/hebrew-game/">
+<meta property="og:image" content="https://byrachelbell.com/hebrew-game/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<link rel="canonical" href="https://byrachelbell.com/hebrew-game/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;800;900&family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="bg" aria-hidden="true"></div>
+<div class="console wide" id="con">
+<div class="stripe"></div>
+<button class="mute" id="mute" aria-pressed="false" aria-label="השתקת הצלילים" title="השתקת הצלילים"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.500V14.500H8L13 19V5L8 9.500Z" fill="currentColor"/><path class="on" d="M16.500 9Q18.500 12 16.500 15M19 6.500Q23 12 19 17.500"/><path class="off" d="M17 9.500L22 14.500M22 9.500L17 14.500"/></svg></button>
+<div class="inner">
+<div class="hdr hide" id="hdr"><button id="logo" aria-label="חזרה למסך הפתיחה">עברית שפה קשה?</button></div>
+
+<section id="home" class="hero">
+  <div class="host"><button class="face" id="face" aria-label="אליעזר בן יהודה. הקישו לשמוע מה בפיו"></button><div class="say" id="say" aria-live="polite">שלום! כאן מדברים עברית בלבד.</div></div>
+  <div class="title" id="title" aria-label="עברית שפה קשה?"></div>
+  <p class="sub">לכבוד יום הלשון העברית, כ״א בטבת, הועתקו שמות מותגים נודעים ללשון הקודש כפשוטם. עליכם לזהות את השם במקורו.</p>
+  <div class="who"><label for="nick">הכינוי שלכם בהיכל התהילה</label><div class="tag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21Q4 14 12 14Q20 14 20 21"/></svg><input id="nick" maxlength="28" placeholder="כתבו כינוי"><button id="roll" aria-label="כינוי אקראי אחר" title="כינוי אקראי אחר"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 4V10H16M20 15A8.500 8.500 0 1 1 18 6L22 10"/></svg></button></div></div>
+  <div class="pick">בחרו מהדורה</div>
+  <div class="cats" id="cats"></div>
+  <div class="brief"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="7" width="12" height="14" rx="2"/><path d="M8 3H18Q20 3 20 5V17"/></svg>20 שאלות</span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9V13L14.500 15M9.500 2H14.500"/></svg>15 שניות</span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 17Q9 15 7.500 13.500A6 6 0 1 1 16.500 13.500Q15 15 15 17ZM10 21H14"/></svg>3 עזרים</span></div>
+</section>
+
+<section id="stage" class="st hide"><div class="lvl" id="lvl">רמת קושי עולה<svg viewBox="0 0 34 20" aria-hidden="true"><path d="M31 18V15M24.500 18V12M18 18V9M11.500 18V5.500M5 18V2" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg></div><div class="map" id="map"></div><div class="num" id="stNum"></div><h2 id="stName"></h2><div class="yr" id="stYear"></div><div class="fact" id="stFact"></div><button class="btn gold" id="stGo">נצא לדרך</button></section>
+
+<section id="game" class="hide">
+  <div class="hud"><span class="pill">שלב <b id="hS"></b><span id="hQ"></span></span><span class="pill" id="pStreak">רצף <b id="hStreak">0</b></span><span class="pill">ניקוד <b id="hScore">0</b></span></div>
+  <div class="bar"><i id="timer"></i></div>
+  <div class="ask"><div class="av" id="gAv"></div><div class="msg" id="msg" aria-live="polite"></div></div>
+  <div class="card"><div class="lbl" id="hCat"></div><div class="he serif" id="qHe"></div><div class="opts" id="opts"></div>
+    <div class="foot"><div class="life" id="life"><button id="lItamar">עצת איתמר</button><button id="lVaad">הוועד גורע שתיים</button><button id="lMilon">אות מן המילון</button></div><button class="btn hide" id="nextBtn">לשאלה הבאה</button></div></div>
+</section>
+
+<section id="end" class="res hide">
+  <div class="eav" id="eAv"></div>
+  <div class="small">דרגתכם</div><h2 class="rank" id="eRank"></h2><div class="big" id="eScore">0</div><div id="eSub" class="small" style="margin-top:14px"></div>
+  <div class="box"><h3 style="font-size:21px">מדף האותיות</h3><div class="shelf" id="eShelf"></div><div id="eBadge"></div></div>
+  <div class="box"><h3 style="font-size:21px;margin-bottom:10px">לשיתוף ברשת</h3><div class="share" id="eShare"></div><div class="row"><button class="btn" id="copyBtn">העתקה</button></div></div>
+  <div class="row"><button class="btn gold" id="again">משחק חוזר</button><button class="btn alt" data-go="home">מהדורה אחרת</button></div>
+</section>
+
+<section id="board" class="scr hide"><h2>היכל התהילה</h2>
+  <div class="tabs" id="bCat"></div>
+  <div class="tabs" id="bDay"><button data-t="day" class="sel">היום</button><button data-t="all">כל הימים</button></div>
+  <ol class="lb" id="lb"></ol><p class="small" id="lbNote"></p><div class="back"><button class="btn alt" data-go="home">חזרה למשחק</button></div></section>
+
+<section id="tr" class="scr tr hide"><h2>חדשו בעצמכם</h2>
+  <p style="text-align:center">העניקו שם עברי למותגים שלהלן, כמה שתחפצו. אחר כך הצביעו על החידוש המוצלח ביותר. לכל מותג יש לכם קול אחד.</p>
+  <div class="box" id="trForm" style="margin-top:8px"></div><div class="row"><button class="btn" id="trSend">שליחה</button></div><p id="trMsg" class="small" style="text-align:center"></p>
+  <h3 style="font-size:26px;margin-top:24px;text-align:center">ההצבעה</h3><div class="vb" id="vb"></div><p class="small" id="vbNote"></p>
+  <div class="back"><button class="btn alt" data-go="home">חזרה למשחק</button></div></section>
+</div>
+<div class="stripe"></div>
+</div>
+<footer><button data-go="board">היכל התהילה</button><button data-go="tr">חדשו בעצמכם</button><button id="law" aria-haspopup="dialog">טל״ח וכסת״ח</button></footer>
+<dialog id="lawBox" aria-labelledby="lawT"><h2 id="lawT">טל״ח וכסת״ח</h2><p style="text-align:center">טעות לעולם חוזרת, וכיסוי תמיד מועיל.</p>
+<h3>שמות המותגים</h3><p>זהו משחק עצמאי, חינמי והומוריסטי. שמות המותגים וסימני המסחר שייכים לבעליהם ומופיעים לשם זיהוי בלבד. אין בינם לבין המשחק קשר, חסות או אישור. התרגומים נעשו בחיבה.</p>
+<h3>דמותו של בן יהודה</h3><p>הדמות היא איור מקורי בהשראת תצלום היסטורי, ומוצגת כמחווה. למיטב ידיעתנו, תקופת ההגנה על התצלום בישראל חלפה. אין במשחק חסות או אישור מטעם משפחתו.</p>
+<h3>הדברים שבפיו</h3><p>פרי דמיוננו. בן יהודה מעולם לא אמר אותם, אבל היה יכול.</p>
+<h3>טעויות</h3><p id="lawContact">ייתכנו טעויות בשמות, בעובדות ובניקוד. נשמח לתקן, ולהסיר תוכן לבקשת בעל זכויות.</p>
+<button class="btn" id="lawX">קראתי, כוסיתי</button></dialog>
+<div id="fx" aria-hidden="true"></div>
+<script src="js/config.js"></script>
+<script src="js/questions.js"></script>
+<script src="js/avatar.js"></script>
+<script src="js/db.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
