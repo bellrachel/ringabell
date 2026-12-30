@@ -1,0 +1,27 @@
+---
+// The LinkedIn logo as a link, with no visible words.
+import icon from 'bootstrap-icons/icons/linkedin.svg';
+import { getMicrocopy, getSite, type Lang } from '../lib/content';
+
+interface Props {
+  lang?: Lang;
+}
+const { lang = 'en' } = Astro.props;
+const site = await getSite(lang);
+const { labels } = await getMicrocopy(lang);
+---
+
+<a href={site.linkedin} target="_blank" rel="me noopener" title={labels.linkedin}>
+  <img src={icon.src} alt={labels.linkedin} width="28" height="28" />
+</a>
+
+<style>
+  /* 44px touch target around the 28px logo. */
+  a {
+    display: inline-flex;
+    padding: 8px;
+  }
+  img {
+    display: block;
+  }
+</style>

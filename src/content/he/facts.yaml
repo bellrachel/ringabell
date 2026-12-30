@@ -1,0 +1,26 @@
+# Hebrew labels for the fact chips. The number always comes from
+# achievements/*.yaml. `value` is allowed only for a fact with no number.
+skills-analysis/adoption:
+  label: אימוץ
+  detail: 85% אימוץ בקרב מנהלי מחלקות ומנהלים.
+skills-analysis/reporting-time:
+  label: זמן דיווח
+  detail: קיצור של 70% בזמן מיפוי המיומנויות והדיווח על כוח אדם.
+ai-product-ops/weekly-use:
+  label: שימוש שבועי
+  detail: 100% שימוש שבועי פעיל בצוות המוצר.
+rag-assistant/accuracy:
+  label: דיוק
+  detail: ציון 4.8/5 על דיוק ורלוונטיות של התשובות.
+ai-product-ops/doc-time:
+  label: זמן כתיבת מסמכים
+  detail: קיצור של 50% בזמן הכתיבה של PRD והערות גרסה.
+performance/load-time:
+  label: זמן טעינה
+  detail: זמן הטעינה הממוצע של הדשבורד ירד מ־4.5 שניות לפחות מ־1.2 שניות.
+performance/concurrency:
+  label: משתמשים במקביל
+  detail: הפלטפורמה תומכת בפי 3 יותר משתמשים פעילים בו־זמנית.
+ai-qa-ops/journeys:
+  value: מסעות משתמש ב־AI
+  detail: תהליך AI שמייצר מסעות משתמש מתוך הגדרות מוצר בלחיצה אחת.

@@ -1,0 +1,12 @@
+# Products that left the lab and can be used now, shown above the lab cards.
+order: 1
+title: עברית שפה קשה?
+# Language of the title, for screen readers and text direction.
+titleLang: he
+text:
+  pro: '"Is Hebrew hard?" A game for Hebrew Language Day. Brand names, translated literally into Hebrew. Can you guess the original?'
+  fire: '"Is Hebrew hard?" I translated famous brands into Hebrew, word for word. Ben-Yehuda has opinions.'
+cta: Play (in Hebrew) →
+href: /hebrew-game/
+image: /images/hebrew-game.webp
+imageAlt: The game's opening screen, with an illustrated Eliezer Ben-Yehuda and the title on letter tiles

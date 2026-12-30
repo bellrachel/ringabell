@@ -1,10 +1,11 @@
 ---
 // The energy.exe pop-up: a non-modal dialog shown once per session at 75%
 // scroll. Behavior lives in src/scripts/energy.ts.
-import { getEntry } from 'astro:content';
+import { getMicrocopy } from '../lib/content';
+import Hint from './Hint.astro';
 import ModeText from './ModeText.astro';
 
-const copy = (await getEntry('microcopy', 'microcopy'))!.data.popup;
+const { popup: copy, labels } = await getMicrocopy();
 ---
 
 <div class="energy" role="dialog" aria-labelledby="energy-title" aria-describedby="energy-body" data-energy hidden>
@@ -21,10 +22,10 @@ const copy = (await getEntry('microcopy', 'microcopy'))!.data.popup;
   </div>
   <div class="energy__actions">
     <button type="button" data-set-mode="pro" data-source="popup" data-energy-close>
-      <ModeText value={copy.stay} />
+      <ModeText value={copy.stay} /><Hint text={labels.modePro} />
     </button>
     <button type="button" class="primary" data-set-mode="fire" data-source="popup" data-energy-close>
-      <ModeText value={copy.switch} />
+      <ModeText value={copy.switch} /><Hint text={labels.modeFire} />
     </button>
   </div>
 </div>

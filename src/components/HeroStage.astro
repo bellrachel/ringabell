@@ -1,20 +1,28 @@
 ---
-import { getEntry } from 'astro:content';
+import { getMicrocopy, getSection, getSite, type Lang } from '../lib/content';
+import Hint from './Hint.astro';
+import LinkedIn from './LinkedIn.astro';
 import ModeText from './ModeText.astro';
 import Bell from './objects/Bell.astro';
 import Star from './objects/Star.astro';
 import Ring from './objects/Ring.astro';
 import Cup from './objects/Cup.astro';
 
-const site = (await getEntry('site', 'site'))!.data;
-const hero = (await getEntry('sections', 'hero'))!.data;
+interface Props {
+  lang?: Lang;
+}
+const { lang = 'en' } = Astro.props;
+const site = await getSite(lang);
+const hero = await getSection('hero', lang);
+const { labels } = await getMicrocopy(lang);
 const photos = [
   { mode: 'pro', alt: site.photoAlt.pro, lazy: false },
-  { mode: 'fire', alt: site.photoAlt.fire, lazy: true },
-] as const;
+  // The Hebrew page has the Pro voice only.
+  ...('fire' in site.photoAlt ? [{ mode: 'fire', alt: site.photoAlt.fire, lazy: true }] : []),
+];
 ---
 
-<section class="stage-box" aria-label="Intro">
+<section class="stage-box" aria-label={labels.intro}>
   <div class="stage">
     <h1 class="wordmark display">{site.wordmark}</h1>
 
@@ -47,8 +55,9 @@ const photos = [
       <p class="mono eyebrow"><ModeText value={hero.eyebrow} /></p>
       <h2 class="display tagline"><ModeText value={hero.heading} /></h2>
       <p class="subline"><ModeText value={hero.body} /></p>
-      <a class="cta" href="#contact"><ModeText value={hero.cta} /></a>
+      <a class="cta" href="#contact"><ModeText value={hero.cta} /><Hint text={labels.contact} /></a>
       <span class="mono caption"><ModeText value={hero.caption} /></span>
+      <LinkedIn lang={lang} />
     </div>
   </div>
 </section>

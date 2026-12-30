@@ -2,11 +2,18 @@
 // Posts to the Worker at /api/contact (worker/index.ts), which emails it.
 // The recipient is a Cloudflare secret; it must never appear in this repo
 // or in the page source.
-import { getEntry } from 'astro:content';
+import { getMicrocopy, type Lang } from '../lib/content';
+import Hint from './Hint.astro';
 import ModeText from './ModeText.astro';
 import { pick } from '../lib/text';
 
-const copy = (await getEntry('microcopy', 'microcopy'))!.data.form;
+interface Props {
+  lang?: Lang;
+}
+const { lang = 'en' } = Astro.props;
+const { form: copy, labels: hints } = await getMicrocopy(lang);
+// The value sent is always the English topic, which the Worker knows.
+const labels = 'topicLabels' in copy ? copy.topicLabels : copy.topics;
 ---
 
 <form name="contact" method="POST" action="/api/contact" data-contact-form>
@@ -23,6 +30,7 @@ const copy = (await getEntry('microcopy', 'microcopy'))!.data.form;
       name="email"
       type="email"
       autocomplete="email"
+      dir="ltr"
       placeholder={pick(copy.emailPlaceholder)}
       aria-describedby="email-error"
       required
@@ -32,14 +40,14 @@ const copy = (await getEntry('microcopy', 'microcopy'))!.data.form;
   <label>
     <ModeText value={copy.topic} />
     <select name="topic">
-      {copy.topics.map((topic) => <option>{topic}</option>)}
+      {copy.topics.map((topic, i) => <option value={topic}>{labels[i]}</option>)}
     </select>
   </label>
   <label>
     <ModeText value={copy.message} />
     <textarea name="message" rows="4" placeholder={pick(copy.messagePlaceholder)}></textarea>
   </label>
-  <button class="cta" type="submit"><ModeText value={copy.submit} /></button>
+  <button class="cta" type="submit"><ModeText value={copy.submit} /><Hint text={hints.submit} /></button>
   <p class="status" role="status" data-form-success hidden><ModeText value={copy.success} /></p>
   <p class="status" role="alert" data-form-error hidden><ModeText value={copy.error} /></p>
 </form>

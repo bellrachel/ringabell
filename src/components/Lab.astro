@@ -1,85 +1,107 @@
 ---
-// "In the lab": products in progress, shown as blurred abstract previews with
-// public teasers only. The blur eases on hover/focus in On Fire (motion.css).
-import { getCollection, getEntry } from 'astro:content';
+// "In the lab": the released product large, and beside it the products in
+// progress as a compact list, with blurred abstract previews and public teasers only. The blur eases on hover/focus in On Fire (motion.css).
+import { getItems, getSection, type Lang } from '../lib/content';
 import ModeText from './ModeText.astro';
+import Released from './Released.astro';
 
-const section = (await getEntry('sections', 'lab'))!.data;
-const items = (await getCollection('lab')).sort((a, b) => a.data.order - b.data.order);
-const topics = (await getEntry('microcopy', 'microcopy'))!.data.form.topics;
-if (section.formTopic && !topics.includes(section.formTopic))
-  throw new Error(`sections/lab formTopic "${section.formTopic}" is not a contact-form topic`);
+interface Props {
+  lang?: Lang;
+}
+const { lang = 'en' } = Astro.props;
+const section = await getSection('lab', lang);
+const items = await getItems('lab', lang);
 ---
 
 <section id="lab" class="section" aria-labelledby="lab-label">
   <div class="wrap">
     <h2 id="lab-label" class="label mono"><ModeText value={section.label} /></h2>
-    <div class="grid3">
-      {
-        items.map((item) => (
-          <article class="card lab-card" tabindex="0" aria-labelledby={`lab-${item.id}`}>
-            <div class="lab-preview">
-              <div class={`lab-art lab-art--${item.data.preview}`} aria-hidden="true">
-                {item.data.preview === 'feed' && (
-                  <>
-                    <i class="frame" />
-                    <i class="dot" />
-                    <i class="bar bar--1" />
-                    <i class="bar bar--2" />
-                    <i class="block" />
-                  </>
-                )}
-                {item.data.preview === 'board' && (
-                  <>
-                    <i class="col col--1" />
-                    <i class="col col--2" />
-                    <i class="col col--3" />
-                    <i class="dot dot--1" />
-                    <i class="dot dot--2" />
-                    <i class="dot dot--3" />
-                  </>
-                )}
-                {item.data.preview === 'table' && (
-                  <>
-                    <i class="row row--1" />
-                    <i class="row row--2" />
-                    <i class="row row--3" />
-                    <i class="dot" />
-                  </>
-                )}
+    <div class="lab-grid">
+      <Released lang={lang} />
+      <div class="lab-list">
+        {
+          items.map((item) => (
+            <article class="card lab-card" tabindex="0" aria-labelledby={`lab-${item.id}`}>
+              <div class="lab-preview">
+                <div class={`lab-art lab-art--${item.data.preview}`} aria-hidden="true">
+                  {item.data.preview === 'feed' && (
+                    <>
+                      <i class="frame" />
+                      <i class="dot" />
+                      <i class="bar bar--1" />
+                      <i class="bar bar--2" />
+                      <i class="block" />
+                    </>
+                  )}
+                  {item.data.preview === 'board' && (
+                    <>
+                      <i class="col col--1" />
+                      <i class="col col--2" />
+                      <i class="col col--3" />
+                      <i class="dot dot--1" />
+                      <i class="dot dot--2" />
+                      <i class="dot dot--3" />
+                    </>
+                  )}
+                  {item.data.preview === 'table' && (
+                    <>
+                      <i class="row row--1" />
+                      <i class="row row--2" />
+                      <i class="row row--3" />
+                      <i class="dot" />
+                    </>
+                  )}
+                </div>
               </div>
-              <span class="stamp mono">
-                <ModeText value={section.stamp} />
+              <h3 id={`lab-${item.id}`} class="display">
+                {item.data.codename}
+              </h3>
+              <p>
+                <ModeText value={item.data.text} />
+              </p>
+              <span class="status mono">
+                <ModeText value={section.status} />
               </span>
-            </div>
-            <h3 id={`lab-${item.id}`} class="display">
-              {item.data.codename}
-            </h3>
-            <p>
-              <ModeText value={item.data.text} />
-            </p>
-            <span class="status mono">
-              <ModeText value={section.status} />
-            </span>
-          </article>
-        ))
-      }
+            </article>
+          ))
+        }
+      </div>
     </div>
-    <a class="cta lab-cta" href="#contact" data-form-topic={section.formTopic}>
-      <ModeText value={section.cta} />
-    </a>
   </div>
 </section>
 
 <style>
+  .lab-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    gap: 24px;
+  }
+  .lab-list {
+    display: grid;
+    gap: 16px;
+  }
+  .lab-card {
+    display: grid;
+    grid-template-columns: 96px minmax(0, 1fr);
+    align-content: center;
+    gap: 4px 16px;
+    padding: 16px;
+  }
+  .lab-card h3 {
+    font-size: 21px;
+  }
+  @media (max-width: 999px) {
+    .lab-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
   .lab-preview {
     position: relative;
-    height: 150px;
+    grid-row: 1 / 4;
+    min-height: 110px;
     border-radius: var(--radius-field);
     background: var(--chip);
     overflow: hidden;
-    display: grid;
-    place-items: center;
   }
   .lab-art {
     position: absolute;
@@ -194,26 +216,13 @@ if (section.formTopic && !topics.includes(section.formTopic))
     background: var(--brand);
   }
 
-  .stamp {
-    position: relative;
-    transform: rotate(-6deg);
-    padding: 6px 12px;
-    background: var(--white);
-    border: var(--border-cta);
-    color: var(--ink);
-    font-size: 13px;
-    white-space: nowrap;
-  }
   .status {
-    align-self: flex-start;
-    margin-top: auto;
+    justify-self: start;
+    margin-top: 6px;
     padding: 5px 10px;
     border: 1.5px dashed var(--ink);
     border-radius: var(--radius-pill);
     font-size: 12px;
     text-transform: uppercase;
-  }
-  .lab-cta {
-    margin-top: 32px;
   }
 </style>

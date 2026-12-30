@@ -1,0 +1,10 @@
+---
+// Extra text for screen readers inside a button or link, after its visible
+// label: what it does or where it goes.
+interface Props {
+  text: string;
+}
+const { text } = Astro.props;
+---
+
+<span class="visually-hidden">&nbsp;({text})</span>

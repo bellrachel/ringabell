@@ -1,0 +1,46 @@
+---
+// Products that left the lab: a large card with a sharp preview and a link.
+import { getItems, getMicrocopy, getSection, type Lang } from '../lib/content';
+import Hint from './Hint.astro';
+import ModeText from './ModeText.astro';
+
+interface Props {
+  lang?: Lang;
+}
+const { lang = 'en' } = Astro.props;
+const { released } = await getSection('lab', lang);
+const { labels } = await getMicrocopy(lang);
+const items = await getItems('released', lang);
+---
+
+{
+  items.map((item) => (
+    <article class="card released" aria-labelledby={`released-${item.id}`}>
+      <img src={item.data.image} alt={item.data.imageAlt} width="960" height="504" loading="lazy" decoding="async" />
+      <div class="copy">
+        <span class="chip"><ModeText value={released} /></span>
+        <h3 id={`released-${item.id}`} class="display"><bdi lang={item.data.titleLang}>{item.data.title}</bdi></h3>
+        <p><ModeText value={item.data.text} /></p>
+        <a class="cta" href={item.data.href}><ModeText value={item.data.cta} /><Hint text={labels.play} /></a>
+      </div>
+    </article>
+  ))
+}
+
+<style>
+  .released {
+    gap: 22px;
+  }
+  img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: var(--radius-field);
+  }
+  .copy {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+  }
+</style>

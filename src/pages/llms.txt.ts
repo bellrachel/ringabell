@@ -14,7 +14,9 @@ export const GET: APIRoute = async ({ site: origin }) => {
   const site = (await getEntry('site', 'site'))!.data;
   const hero = (await getEntry('sections', 'hero'))!.data;
   const about = (await getEntry('sections', 'about'))!.data;
+  const offer = (await getEntry('sections', 'offer'))!.data;
   const lab = (await getCollection('lab')).sort((a, b) => a.data.order - b.data.order);
+  const released = (await getCollection('released')).sort((a, b) => a.data.order - b.data.order);
   const offers = (await getCollection('offers')).sort((a, b) => a.data.order - b.data.order);
   const roles = (await getCollection('roles')).sort((a, b) => b.data.start.localeCompare(a.data.start));
   const achievements = await getCollection('achievements');
@@ -49,6 +51,10 @@ export const GET: APIRoute = async ({ site: origin }) => {
         '',
       ];
     }),
+    '## Out of the lab',
+    '',
+    ...released.map((r) => `- ${r.data.title} ${plain(pick(r.data.text))} ${new URL(r.data.href, origin).href}`),
+    '',
     '## In the lab (in progress)',
     '',
     ...lab.map((item) => `- ${item.data.codename}: ${plain(pick(item.data.text))}`),
@@ -57,11 +63,13 @@ export const GET: APIRoute = async ({ site: origin }) => {
     '',
     ...offers.map((o) => `- ${plain(pick(o.data.title))}: ${plain(pick(o.data.text))}`),
     '',
+    ...(offer.credential ? [plain(pick(offer.credential)), ''] : []),
     '## Contact',
     '',
     `- Contact form: ${new URL('/#contact', origin).href}`,
     `- Book a 30 minute call: ${site.calendlyUrl}`,
     `- LinkedIn: ${site.linkedin}`,
+    `- Hebrew version of the page: ${new URL('/he/', origin).href}`,
     '',
   ];
 

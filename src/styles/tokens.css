@@ -21,10 +21,10 @@
   --popup-bg: #ececec;
   --popup-btn: #f4f4f6;
 
-  /* type */
-  --font-display: 'Bricolage Grotesque Variable', system-ui, sans-serif;
-  --font-body: 'Inter Variable', system-ui, sans-serif;
-  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+  /* type: Rubik covers Hebrew letters only */
+  --font-display: 'Bricolage Grotesque Variable', 'Rubik Variable', system-ui, sans-serif;
+  --font-body: 'Inter Variable', 'Rubik Variable', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', 'Rubik Variable', ui-monospace, monospace;
 
   /* shape and depth: hard edges only, no blurred shadows */
   --radius-card: 20px;

@@ -11,6 +11,21 @@ popup:
     pro: On Fire
     fire: Keep burning
 
+# Text for screen readers: image alts, and what each button does. Shown in
+# brackets after the button's own words.
+labels:
+  linkedin: Link to my LinkedIn
+  home: back to the top of the home page
+  nav: Main
+  intro: Intro
+  language: switch to Hebrew
+  modePro: show the professional wording
+  modeFire: show the playful wording
+  contact: go to the contact form
+  play: open the game
+  submit: send the contact form
+  booking: opens Calendly in a new tab
+
 form:
   name: Name
   namePlaceholder: Dana Levi
@@ -18,9 +33,9 @@ form:
   emailPlaceholder: dana@company.com
   topic: What's this about?
   topics:
-    - Hiring a Senior PM
-    - Fractional PM
     - AI training
+    - Talks
+    - Fractional PM
     - Early access
     - Just saying hi
   message: Message

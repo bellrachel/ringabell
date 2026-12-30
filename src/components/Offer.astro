@@ -1,9 +1,13 @@
 ---
-import { getCollection, getEntry } from 'astro:content';
+import { getItems, getSection, type Lang } from '../lib/content';
 import ModeText from './ModeText.astro';
 
-const section = (await getEntry('sections', 'offer'))!.data;
-const offers = (await getCollection('offers')).sort((a, b) => a.data.order - b.data.order);
+interface Props {
+  lang?: Lang;
+}
+const { lang = 'en' } = Astro.props;
+const section = await getSection('offer', lang);
+const offers = await getItems('offers', lang);
 ---
 
 <section id="offer" class="section" aria-labelledby="offer-label">
@@ -19,6 +23,7 @@ const offers = (await getCollection('offers')).sort((a, b) => a.data.order - b.d
         ))
       }
     </div>
+    {section.credential && <p class="credential"><ModeText value={section.credential} /></p>}
   </div>
 </section>
 
@@ -32,11 +37,11 @@ const offers = (await getCollection('offers')).sort((a, b) => a.data.order - b.d
     display: flex;
     flex-direction: column;
     gap: 10px;
-    border-left: 1px solid var(--ink);
+    border-inline-start: 1px solid var(--ink);
   }
   .offer > div:first-child {
-    padding-left: 0;
-    border-left: 0;
+    padding-inline-start: 0;
+    border-inline-start: 0;
   }
   h3 {
     margin: 0;
@@ -47,13 +52,18 @@ const offers = (await getCollection('offers')).sort((a, b) => a.data.order - b.d
     font-size: 15px;
     line-height: 1.6;
   }
+  .credential {
+    margin-top: 40px;
+    font-size: 17px;
+    font-weight: 500;
+  }
   @media (max-width: 999px) {
     .offer {
       grid-template-columns: 1fr;
     }
     .offer > div {
       padding: 16px 0;
-      border-left: 0;
+      border-inline-start: 0;
       border-top: 1px solid var(--ink);
     }
     .offer > div:first-child {

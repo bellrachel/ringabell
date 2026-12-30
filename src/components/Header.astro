@@ -1,22 +1,31 @@
 ---
-import { getEntry } from 'astro:content';
+import { getMicrocopy, getSite, type Lang } from '../lib/content';
+import Hint from './Hint.astro';
 import ModeText from './ModeText.astro';
 import ModeToggle from './ModeToggle.astro';
 
 interface Props {
   /** Prefix for nav links, e.g. "/" on pages other than the home page. */
   base?: string;
+  lang?: Lang;
 }
-const { base = '' } = Astro.props;
-const site = (await getEntry('site', 'site'))!.data;
+const { base = '', lang = 'en' } = Astro.props;
+const site = await getSite(lang);
+const { labels } = await getMicrocopy(lang);
+const other = lang === 'en' ? 'he' : 'en';
+const home = { en: '/', he: '/he/' };
 ---
 
 <header class="top mono">
-  <a class="name" href="/"><ModeText value={site.nameTag} /></a>
-  <nav aria-label="Main">
+  <a class="name" href={home[lang]}><ModeText value={site.nameTag} /><Hint text={labels.home} /></a>
+  <nav aria-label={labels.nav}>
     {site.nav.map((item) => <a href={`${base}${item.href}`}><ModeText value={item.label} /></a>)}
   </nav>
-  <ModeToggle />
+  <div class="switches">
+    <a href={home[other]} hreflang={other}><span lang={other}>{site.languages[other]}</span><Hint text={labels.language} /></a>
+    {/* On Fire is English only. */}
+    {lang === 'en' && <ModeToggle />}
+  </div>
 </header>
 
 <style>
@@ -29,6 +38,11 @@ const site = (await getEntry('site', 'site'))!.data;
     padding: 24px var(--gutter);
     max-width: var(--wrap);
     margin: 0 auto;
+  }
+  .switches {
+    display: flex;
+    align-items: center;
+    gap: 20px;
   }
   nav {
     display: flex;

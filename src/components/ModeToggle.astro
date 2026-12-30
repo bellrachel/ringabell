@@ -1,6 +1,9 @@
 ---
-import { getEntry } from 'astro:content';
-const site = (await getEntry('site', 'site'))!.data;
+import { getMicrocopy, getSite } from '../lib/content';
+import Hint from './Hint.astro';
+
+const site = await getSite();
+const { labels } = await getMicrocopy();
 ---
 
 <div class="toggle" role="group" aria-label={site.toggle.groupLabel}>
@@ -19,8 +22,8 @@ const site = (await getEntry('site', 'site'))!.data;
     <circle cx="10" cy="12" r="2"></circle>
     <circle cx="18" cy="18" r="2"></circle>
   </svg>
-  <button type="button" data-set-mode="pro" data-source="header" aria-pressed="true">{site.toggle.pro}</button>
-  <button type="button" data-set-mode="fire" data-source="header" aria-pressed="false">{site.toggle.fire}</button>
+  <button type="button" data-set-mode="pro" data-source="header" aria-pressed="true">{site.toggle.pro}<Hint text={labels.modePro} /></button>
+  <button type="button" data-set-mode="fire" data-source="header" aria-pressed="false">{site.toggle.fire}<Hint text={labels.modeFire} /></button>
 </div>
 
 <style>

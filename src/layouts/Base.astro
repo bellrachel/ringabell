@@ -2,11 +2,14 @@
 import '@fontsource-variable/bricolage-grotesque/opsz.css';
 import '@fontsource-variable/inter/wght.css';
 import '@fontsource/ibm-plex-mono/latin-500.css';
+// Hebrew letters only; Latin letters and digits keep the fonts above.
+import '@fontsource-variable/rubik/wght.css';
 import '../styles/tokens.css';
 import '../styles/base.css';
 import '../styles/motion.css';
 
-import { getCollection, getEntry } from 'astro:content';
+import { getCollection } from 'astro:content';
+import { getSite, type Lang } from '../lib/content';
 import EnergyPopup from '../components/EnergyPopup.astro';
 
 interface Props {
@@ -16,9 +19,13 @@ interface Props {
   noindex?: boolean;
   /** Show the energy.exe pop-up (home page only). */
   popup?: boolean;
+  lang?: Lang;
+  /** The page exists in both languages (home page only). */
+  translated?: boolean;
 }
 
-const site = (await getEntry('site', 'site'))!.data;
+const { lang = 'en', translated = false } = Astro.props;
+const site = await getSite(lang);
 const { title = site.meta.title, description = site.meta.description, noindex = false, popup = false } = Astro.props;
 
 const origin = Astro.site!;
@@ -54,7 +61,7 @@ const jsonLd = {
       '@id': `${origin.href}#website`,
       url: origin.href,
       name: site.name,
-      inLanguage: 'en',
+      inLanguage: ['en', 'he'],
       about: { '@id': `${origin.href}#person` },
     },
   ],
@@ -62,7 +69,7 @@ const jsonLd = {
 ---
 
 <!doctype html>
-<html lang="en" data-mode="pro">
+<html lang={lang} dir={lang === 'he' ? 'rtl' : 'ltr'} data-mode="pro" data-pro-only={lang === 'he' ? '' : undefined}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -71,6 +78,17 @@ const jsonLd = {
     <meta name="author" content={site.name} />
     {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
 
+    {
+      translated && (
+        <>
+          <link rel="alternate" hreflang="en" href={new URL('/', origin).href} />
+          <link rel="alternate" hreflang="he" href={new URL('/he/', origin).href} />
+          <link rel="alternate" hreflang="x-default" href={new URL('/', origin).href} />
+        </>
+      )
+    }
+
+    <meta property="og:locale" content={lang === 'he' ? 'he_IL' : 'en_US'} />
     <meta property="og:type" content="profile" />
     <meta property="og:site_name" content={site.name} />
     <meta property="og:title" content={title} />
@@ -97,6 +115,7 @@ const jsonLd = {
         };
         var mode = null;
         root.classList.add('js');
+        if (root.hasAttribute('data-pro-only')) return;
         try {
           var param = new URLSearchParams(location.search).get('mode');
           if (ok(param)) mode = param;

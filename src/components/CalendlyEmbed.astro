@@ -1,18 +1,23 @@
 ---
 // The booking link is always in the HTML. The inline embed is added by
 // src/scripts/calendly.ts only when the Contact section is near the viewport.
-import { getEntry } from 'astro:content';
+import { getMicrocopy, getSite, type Lang } from '../lib/content';
+import Hint from './Hint.astro';
 import ModeText from './ModeText.astro';
 
-const site = (await getEntry('site', 'site'))!.data;
-const copy = (await getEntry('microcopy', 'microcopy'))!.data.calendly;
+interface Props {
+  lang?: Lang;
+}
+const { lang = 'en' } = Astro.props;
+const site = await getSite(lang);
+const { calendly: copy, labels } = await getMicrocopy(lang);
 ---
 
 <div class="calendly" data-calendly data-url={site.calendlyUrl} data-title={copy.frameTitle}>
   <div class="frame mono" data-calendly-frame>
     <span><ModeText value={copy.placeholder} /></span>
   </div>
-  <a class="mono" href={site.calendlyUrl} target="_blank" rel="noopener"><ModeText value={copy.fallback} /> ↗</a>
+  <a class="mono" href={site.calendlyUrl} target="_blank" rel="noopener"><ModeText value={copy.fallback} /> ↗<Hint text={labels.booking} /></a>
 </div>
 
 <style>

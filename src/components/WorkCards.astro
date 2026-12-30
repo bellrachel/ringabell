@@ -1,20 +1,14 @@
 ---
-import { getCollection, getEntry } from 'astro:content';
+import { getFacts, getItems, getSection, type Lang } from '../lib/content';
 import ModeText from './ModeText.astro';
 
-const section = (await getEntry('sections', 'work'))!.data;
-const cards = (await getCollection('cards')).sort((a, b) => a.data.order - b.data.order);
-const achievements = await getCollection('achievements');
-
-/** Resolves `achievement-id/fact-id` to the fact, so numbers are never retyped. */
-function fact(ref: string) {
-  const [achievementId, factId] = ref.split('/');
-  const found = achievements
-    .find((a) => a.id === achievementId)
-    ?.data.facts.find((f) => f.id === factId);
-  if (!found) throw new Error(`Unknown fact reference: ${ref}`);
-  return found;
+interface Props {
+  lang?: Lang;
 }
+const { lang = 'en' } = Astro.props;
+const section = await getSection('work', lang);
+const cards = await getItems('cards', lang);
+const fact = await getFacts(lang);
 ---
 
 <section id="work" class="section" aria-labelledby="work-label">
@@ -27,9 +21,9 @@ function fact(ref: string) {
             <h3 class="display"><ModeText value={card.data.title} /></h3>
             <p><ModeText value={card.data.text} /></p>
             <ul class="chips">
-              {card.data.chips.map(fact).map((f) => (
+              {card.data.chips.map((ref) => fact(ref)).map((f) => (
                 <li class="chip" title={f.detail}>
-                  {f.value}
+                  <bdi>{f.value}</bdi>
                   {f.label && ` ${f.label}`}
                   <span class="visually-hidden">: {f.detail}</span>
                 </li>

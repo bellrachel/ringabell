@@ -1,6 +1,6 @@
 # Ring a Bell
 
-Source for [byrachelbell.com](https://byrachelbell.com), the personal site of Rachel Bell, Senior Product Manager for B2B SaaS, AI, and Product Ops.
+Source for [byrachelbell.com](https://byrachelbell.com), the personal site of Rachel Bell, AI training for organizations, talks, and fractional product management.
 
 The site has two modes with identical facts: **Pro** (default) and **On Fire** (same facts, more playful wording). Add `?mode=fire` to a link to open it in On Fire.
 

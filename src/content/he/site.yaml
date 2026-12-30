@@ -1,0 +1,20 @@
+# Hebrew version of the page, Pro voice only. Links, numbers, order and chips
+# come from the English files; only copy lives here.
+name: רחל בל
+jobTitle: מדריכת AI ומנהלת מוצר
+nameTag: RING A BELL · בונה מוצרים
+wordmark: רחל בל
+meta:
+  title: רחל בל · הדרכות AI לארגונים · ניהול מוצר במשרה חלקית
+  description: רחל בל מציעה הדרכות AI לארגונים, הרצאות וניהול מוצר במשרה חלקית, עם יותר מ־8 שנות ניסיון בלמידה ובמוצר.
+nav:
+  - label: שירותים
+    href: "#offer"
+  - label: עליי
+    href: "#about"
+  - label: עבודות
+    href: "#work"
+  - label: יצירת קשר
+    href: "#contact"
+photoAlt:
+  pro: רחל בל מחייכת, תמונת פורטרט

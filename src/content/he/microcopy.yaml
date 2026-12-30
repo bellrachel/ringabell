@@ -1,0 +1,34 @@
+labels:
+  linkedin: קישור ללינקדין שלי
+  home: חזרה לראש עמוד הבית
+  nav: ניווט ראשי
+  intro: פתיחה
+  language: מעבר לאנגלית
+  contact: מעבר לטופס יצירת קשר
+  play: פתיחת המשחק
+  submit: שליחת טופס יצירת קשר
+  booking: פתיחת קלנדלי בכרטיסייה חדשה
+form:
+  name: שם
+  namePlaceholder: דנה לוי
+  email: אימייל
+  emailPlaceholder: dana@company.com
+  topic: במה מדובר?
+  # Same order as form.topics in microcopy.yaml. The form still sends the
+  # English topic, because the Worker checks it against that list.
+  topicLabels:
+    - הדרכות AI
+    - הרצאות
+    - מנהלת מוצר במשרה חלקית
+    - גישה מוקדמת
+    - סתם להגיד היי
+  message: הודעה
+  messagePlaceholder: ספרו לי על התהליך המסורבל.
+  submit: שליחה ←
+  success: תודה. ההודעה בדרך אליי, ואחזור אליכם בקרוב.
+  emailInvalid: צריך כתובת אימייל תקינה, למשל dana@company.com.
+  error: משהו השתבש. אפשר לנסות שוב, או לקבוע שיחה ביומן.
+calendly:
+  placeholder: 30 דקות · CALENDLY
+  fallback: לעמוד קביעת השיחה
+  frameTitle: קביעת שיחה של 30 דקות עם רחל בל

@@ -49,6 +49,32 @@ for (const [id, card] of Object.entries(cards)) {
       if (!backed.has(n)) errors.push(`cards/${id} ${path}: "${n}" is not in the facts this card's chips reference`);
 }
 
+// Hebrew cards use the same chips, so their numbers are held to the same facts.
+for (const [id, card] of Object.entries(load('he/cards'))) {
+  const backed = new Set(
+    (cards[id]?.chips ?? []).flatMap((ref) => {
+      const [achievementId, factId] = ref.split('/');
+      return numbers(achievements[achievementId]?.facts?.find((f) => f.id === factId)?.value ?? '');
+    }),
+  );
+  for (const [path, text] of strings(card))
+    for (const n of numbers(text))
+      if (!backed.has(n)) errors.push(`he/cards/${id} ${path}: "${n}" is not in the facts this card's chips reference`);
+}
+// Hebrew chip labels may repeat only the numbers of their own fact.
+for (const [ref, he] of Object.entries(parse(readFileSync(join(CONTENT, 'he/facts.yaml'), 'utf8')))) {
+  const [achievementId, factId] = ref.split('/');
+  const fact = achievements[achievementId]?.facts?.find((f) => f.id === factId);
+  if (!fact) {
+    errors.push(`he/facts: "${ref}" does not match any fact`);
+    continue;
+  }
+  const own = numbers(fact.value);
+  if (he.value && own.length) errors.push(`he/facts ${ref}: a fact with a number cannot have its own Hebrew value`);
+  for (const [path, text] of strings(he))
+    for (const n of numbers(text)) if (!own.includes(n)) errors.push(`he/facts ${ref} ${path}: "${n}" is not in the fact`);
+}
+
 const { facts: siteFacts = [], linkedin, calendlyUrl, ...siteCopy } = parse(
   readFileSync(join(CONTENT, 'site.yaml'), 'utf8'),
 );
@@ -60,8 +86,16 @@ const elsewhere = {
   ...Object.fromEntries(Object.entries(load('offers')).map(([id, v]) => [`offers/${id}`, v])),
   ...Object.fromEntries(Object.entries(load('sections')).map(([id, v]) => [`sections/${id}`, v])),
   ...Object.fromEntries(Object.entries(load('lab')).map(([id, v]) => [`lab/${id}`, v])),
+  ...Object.fromEntries(Object.entries(load('released')).map(([id, v]) => [`released/${id}`, v])),
   microcopy: parse(readFileSync(join(CONTENT, 'microcopy.yaml'), 'utf8')),
   site: siteCopy,
+  ...Object.fromEntries(
+    ['offers', 'sections', 'lab', 'released'].flatMap((dir) =>
+      Object.entries(load(`he/${dir}`)).map(([id, v]) => [`he/${dir}/${id}`, v]),
+    ),
+  ),
+  'he/site': parse(readFileSync(join(CONTENT, 'he/site.yaml'), 'utf8')),
+  'he/microcopy': parse(readFileSync(join(CONTENT, 'he/microcopy.yaml'), 'utf8')),
 };
 for (const [file, data] of Object.entries(elsewhere))
   for (const [path, text] of strings(data))

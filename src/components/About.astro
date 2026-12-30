@@ -1,10 +1,14 @@
 ---
-import { getEntry } from 'astro:content';
+import { getSection, type Lang } from '../lib/content';
 import ModeText from './ModeText.astro';
 import { format } from '../lib/text';
 
-const section = (await getEntry('sections', 'about'))!.data;
-const voices = section.paragraphs ? (['pro', 'fire'] as const) : [];
+interface Props {
+  lang?: Lang;
+}
+const { lang = 'en' } = Astro.props;
+const section = await getSection('about', lang);
+const voices = section.paragraphs ? (['pro', 'fire'] as const).filter((mode) => section.paragraphs![mode]) : [];
 ---
 
 {
@@ -22,7 +26,7 @@ const voices = section.paragraphs ? (['pro', 'fire'] as const) : [];
         <div>
           {voices.map((mode) => (
             <div class="text" data-show={mode} data-nosnippet={mode === 'fire' ? '' : undefined}>
-              {section.paragraphs![mode].map((paragraph, i) => (
+              {section.paragraphs![mode]!.map((paragraph, i) => (
                 <p class:list={[{ 'lead display': i === 0 }]} set:html={format(paragraph)} />
               ))}
             </div>

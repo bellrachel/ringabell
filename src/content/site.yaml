@@ -1,11 +1,12 @@
 name: Rachel Bell
-jobTitle: Senior Product Manager
+jobTitle: AI Trainer and Product Manager
 nameTag: RING A BELL · PRODUCT BUILDER
 wordmark: Rachel Bell
 meta:
-  title: Rachel Bell · Senior Product Manager · B2B SaaS, AI, Product Ops
-  description: Rachel Bell, Senior Product Manager. I turn messy enterprise workflows in learning, workforce, and operations into B2B products people actually use.
+  title: Rachel Bell · AI Training for Organizations · Fractional PM
+  description: Rachel Bell offers AI training for organizations, talks, and fractional product management, with 8+ years across learning and product.
 knowsAbout:
+  - AI training
   - Product Management
   - B2B SaaS
   - Product operations
@@ -28,13 +29,17 @@ facts:
   - id: symbol-cost
     value: "$500"
     detail: The design lesson that every symbol on a screen costs $500.
+# The link to the other language, shown in the header.
+languages:
+  en: English
+  he: עברית
 nav:
+  - label: OFFER
+    href: "#offer"
   - label: ABOUT
     href: "#about"
   - label: WORK
     href: "#work"
-  - label: OFFER
-    href: "#offer"
   - label: CONTACT
     href: "#contact"
 toggle:
