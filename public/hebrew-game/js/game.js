@@ -42,7 +42,10 @@ $('#bg').innerHTML=Array.from({length:18},(_,i)=>`<span style="right:${(i*5.6+Ma
 let ti=0;$('#title').innerHTML=['עברית','שפה','קשה?'].map(w=>`<div class="trow">${[...w].map(c=>`<span class="tile${c==='?'?' q':''}" style="--i:${ti++}">${c}${c==='?'?'':'<small>'+gv(c)+'</small>'}</span>`).join('')}</div>`).join('');
 
 let db=null,uid=null,G=null,tick=null,lastShare='',bCat='tech',bDay='day';
-$('#nick').value=LS.get('hb_nick')||rollNick();
+{const sv=LS.get('hb_nick');$('#nick').value=sv&&!badNick(sv)?sv:rollNick()}
+/* A nickname with a crude word: Eliezer refuses it, and the game doesn't start or send. */
+const nickOk=n=>{if(!badNick(n)){$('#nick').removeAttribute('aria-invalid');return true}$('#nick').setAttribute('aria-invalid','true');
+$('#say').textContent='לא בכינוי כזה! בחרו כינוי נקי, או הגרילו אחד.';mood('#face','cross');SFX.bad();$('#nick').focus();return false};
 $('#roll').onclick=()=>{$('#nick').value=rollNick()};
 $('#cats').innerHTML=CK.map(k=>`<button class="cat" data-c="${k}"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]}</svg><span class="t">${CATS[k].name}</span><span class="ex">${CATS[k].ex[0]}</span><span class="en">${CATS[k].ex[1]}</span><span class="play">שחקו</span></button>`).join('');
 $$('#cats .cat').forEach(b=>b.onclick=()=>start(b.dataset.c));
@@ -54,9 +57,15 @@ $('#law').onclick=()=>$('#lawBox').showModal();$('#lawX').onclick=()=>$('#lawBox
 $('#logo').onclick=()=>leave('home');
 
 /* המאגר מסודר בחמש רמות קושי; מכל רמה נשלפות ארבע שאלות באקראי */
-const deal=c=>{const Q=CATS[c].qs,n=Q.length/5;return[0,1,2,3,4].flatMap(i=>shuf(Q.slice(i*n,(i+1)*n)).slice(0,4))};
-function start(cat){const n=$('#nick').value.trim()||rollNick();$('#nick').value=n;LS.set('hb_nick',n);
-G={cat,qs:deal(cat),nick:n,si:0,qi:0,score:0,streak:0,best:0,right:0,letters:[],life:{i:1,v:1,m:1},live:true};$('#hScore').textContent='0';$('#hStreak').textContent='0';$('#pStreak').classList.remove('hot');stage(0)}
+/* Dealing a round: from each difficulty level, questions the player hasn't seen yet come first (remembered in localStorage per edition).
+   Once a level runs out of unseen questions, its memory resets and a new cycle starts. The order inside each level is shuffled. */
+const deal=c=>{const Q=CATS[c].qs,n=Q.length/5,key='hb_seen_'+c;let seen;try{seen=new Set(JSON.parse(LS.get(key)||'[]'))}catch(e){seen=new Set()}
+const out=[0,1,2,3,4].flatMap(i=>{const b=Q.slice(i*n,(i+1)*n),un=shuf(b.filter(x=>!seen.has(x.he))),pk=[...un,...shuf(b.filter(x=>seen.has(x.he)))].slice(0,4);
+if(un.length<=4)b.forEach(x=>seen.delete(x.he));pk.forEach(x=>seen.add(x.he));return shuf(pk)});LS.set(key,JSON.stringify([...seen]));return out};
+/* Where the correct answer sits: each of the 4 positions gets 5 of the 20 questions, with no position 3 times in a row. */
+const spots=k=>{let p;for(let t=0;t<100;t++){p=shuf(Array.from({length:k},(_,i)=>i%4));if(!p.some((v,i)=>i>1&&v===p[i-1]&&v===p[i-2]))break}return p};
+function start(cat){const n=$('#nick').value.trim()||rollNick();if(!nickOk(n))return;$('#nick').value=n;LS.set('hb_nick',n);
+G={cat,qs:deal(cat),pos:spots(20),nick:n,si:0,qi:0,score:0,streak:0,best:0,right:0,letters:[],life:{i:1,v:1,m:1},live:true};$('#hScore').textContent='0';$('#hStreak').textContent='0';$('#pStreak').classList.remove('hot');stage(0)}
 $('#again').onclick=()=>start(G?G.cat:'tech');
 
 function stage(i){G.si=i;G.qi=0;const s=STAGES[i];
@@ -65,7 +74,7 @@ $('#map').innerHTML=STAGES.map((x,j)=>`<div class="node ${j<i?'done':j===i?'now'
 $('#stNum').textContent=CATS[G.cat].name+' · שלב '+(i+1)+' מתוך 5';$('#stName').textContent=s.name;$('#stYear').textContent=s.year;$('#stFact').textContent=s.fact;show('stage');if(i)SFX.fan()}
 $('#stGo').onclick=()=>{show('game');ask()};
 
-function ask(){const x=G.qs[G.si*4+G.qi];G.q=x;G.cur=shuf([x.ans,...x.o]);G.done=false;
+function ask(){const x=G.qs[G.si*4+G.qi];G.q=x;G.cur=shuf(x.o);G.cur.splice(G.pos[G.si*4+G.qi],0,x.ans);G.done=false;
 $('#hCat').textContent=CATS[G.cat].name+' · '+STAGES[G.si].name;$('#hS').textContent=(G.si+1)+'/5';$('#hQ').textContent=' · שאלה '+(G.qi+1)+'/4';$('#qHe').textContent=x.he;$('#msg').textContent='מהו שם המותג במקורו?';mood('#gAv','calm');$('#life').classList.remove('hide');$('#nextBtn').classList.add('hide');G.tk=5;
 $('#opts').innerHTML=G.cur.map((o,i)=>`<button data-i="${i}">${esc(o)}</button>`).join('');
 $$('#opts button').forEach(b=>b.onclick=()=>answer(G.cur[+b.dataset.i],b));
@@ -119,7 +128,7 @@ async function loadBoard(){let rows=[],note='';
 if(db){try{const snap=await Promise.race([db.collection('s_'+bCat).orderBy('best','desc').limit(300).get(),new Promise((_,r)=>setTimeout(()=>r(0),10000))]);rows=snap.docs.map(d=>({id:d.id,...d.data()}))}catch(e){note='לא עלה בידינו לטעון את ההיכל כעת.'}}
 else{note='ההיכל המשותף אינו זמין כעת. מוצגת רק התוצאה שלכם במכשיר זה.';const l=jget('hb_local_'+bCat);if(l)rows=[{id:'me',...l}]}
 rows=bDay==='day'?rows.filter(r=>r.day===today()).map(r=>({...r,s:r.dayBest})):rows.map(r=>({...r,s:r.best}));
-rows.sort((a,b)=>b.s-a.s);rows=rows.slice(0,50);
+rows=rows.filter(r=>!badNick(r.nick));rows.sort((a,b)=>b.s-a.s);rows=rows.slice(0,50);
 $('#lb').innerHTML=rows.length?rows.map(r=>`<li class="${r.id===uid||r.id==='me'?'me':''}"><span class="n">${esc(r.nick)}<span class="r">${esc(r.rank)}</span></span><span class="s">${esc(Number(r.s||0).toLocaleString('he-IL'))}</span></li>`).join(''):'<p style="text-align:center">ההיכל עדיין ריק. היו הראשונים.</p>';
 $('#lbNote').textContent=note}
 
@@ -128,14 +137,14 @@ const SAMPLE={Zoom:[['תקריב','צבי מהיר']],Slack:[['רפיון','יע
 $('#trForm').innerHTML=TRB.map(b=>`<label><span>${b}</span><input data-b="${b}" maxlength="30" placeholder="השם העברי"></label>`).join('');
 $('#trSend').onclick=async()=>{const items={};$$('#trForm input').forEach(i=>{const v=i.value.trim();if(v)items[i.dataset.b]=v});
 if(!Object.keys(items).length){$('#trMsg').textContent='נא לכתוב לפחות חידוש אחד.';return}
-const nick=$('#nick').value.trim()||rollNick();LS.set('hb_sugg',JSON.stringify(items));
+const nick=$('#nick').value.trim()||rollNick();if(badNick(nick)){$('#trMsg').textContent='הכינוי שלכם אינו הולם. החליפו אותו במסך הראשי.';return}LS.set('hb_sugg',JSON.stringify(items));
 if(db&&uid){try{await db.collection('sugg').doc(uid).set({nick,items,at:Date.now()});$('#trMsg').textContent='החידושים נשלחו. כעת הצביעו.'}catch(e){$('#trMsg').textContent='השליחה לא צלחה, נסו שנית.'}}
 else $('#trMsg').textContent='נשמר במכשיר זה. ההצבעה המשותפת אינה זמינה כעת.';loadTr()};
 let myVotes={};
 async function loadTr(){let sug=[],votes=[],note='';const mine=jget('hb_sugg');
 if(mine)$$('#trForm input').forEach(i=>{if(mine[i.dataset.b])i.value=mine[i.dataset.b]});
 if(db){try{const [a,b]=await Promise.all([db.collection('sugg').get(),db.collection('votes').get()]);sug=a.docs.map(d=>({id:d.id,...d.data()}));votes=b.docs.map(d=>({id:d.id,...d.data()}));const v=votes.find(x=>x.id===uid);myVotes={};if(v)for(const k of TRB)if(typeof v[k]==='string')myVotes[k]=v[k]}catch(e){note='לא עלה בידינו לטעון את ההצבעה כעת.'}}
-const groups={};for(const s of sug)for(const b in (s.items||{}))if(TRB.includes(b))(groups[b]=groups[b]||[]).push({t:s.items[b],n:s.nick,id:s.id});
+const groups={};for(const s of sug.filter(s=>!badNick(s.nick)))for(const b in (s.items||{}))if(TRB.includes(b))(groups[b]=groups[b]||[]).push({t:s.items[b],n:s.nick,id:s.id});
 let sample=false;if(!sug.length){sample=true;for(const b in SAMPLE)groups[b]=SAMPLE[b].map(([t,n],i)=>({t,n,id:'s'+i}))}
 const tally={};for(const v of votes)for(const b of TRB)if(typeof v[b]==='string'){const k=b+'|'+v[b];tally[k]=(tally[k]||0)+1}
 $('#vb').innerHTML=TRB.filter(b=>groups[b]).map(b=>`<h4>${b}</h4>`+groups[b].map(g=>({...g,c:tally[b+'|'+g.id]||0})).sort((x,y)=>y.c-x.c).map(g=>`<div class="sg"><div><b>${esc(g.t)}</b><div class="by">${esc(g.n)}</div></div><button data-b="${b}" data-id="${esc(g.id)}" class="${myVotes[b]===g.id?'sel':''}">${g.c} קולות</button></div>`).join('')).join('');
