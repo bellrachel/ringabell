@@ -165,3 +165,6 @@ footer #law{flex-basis:100%;background:none;border:0;min-height:44px;margin-top:
 .tr .crow{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:10px;align-items:center;margin-bottom:10px}
 .tr .crow .cb{min-width:0;font-weight:800;text-align:left}
 .tr .addb{display:block;margin:4px auto 0;min-height:44px;border-radius:999px;border:2px dashed var(--line);background:#fff;padding:0 16px;font-size:15px;font-weight:700;color:var(--blue);cursor:pointer}
+/* Credit line under the legal link, linking to the site's Hebrew page. */
+footer .credit{flex-basis:100%;margin:0 0 6px;text-align:center;font-size:13px;color:#dbe5ff}
+footer .credit a{color:#fff;font-weight:700;text-underline-offset:3px;display:inline-block;padding:10px 2px}
