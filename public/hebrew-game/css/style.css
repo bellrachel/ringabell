@@ -125,3 +125,35 @@ footer #law{flex-basis:100%;background:none;border:0;min-height:44px;margin-top:
 @media(min-width:561px) and (max-width:960px){.console.wide .mute{top:-58px}.say{width:150px;right:calc(100% + 14px);padding:9px 11px;font-size:14px}.say::after{top:16px}}
 /* Phone: a smaller speech bubble. */
 @media(max-width:560px){.say{max-width:70vw;padding:8px 12px;font-size:14px}}
+/* Stage screen: "שלב א׳" to the right of the stage name. */
+.st h2 .sn{font-size:.45em;color:var(--mute);vertical-align:middle;margin-left:.5em}
+/* The next-question button fills over 45 seconds, then moves on by itself. */
+.btn.auto{background:linear-gradient(var(--deep),var(--deep)) right/0% 100% no-repeat,var(--blue);animation:autofill 30s linear forwards}
+/* The pause button beside it, in the style of the mute button. In RTL the play triangle points left, the reading direction. */
+.foot{gap:10px}
+.pz{flex:none;width:52px;height:52px;border-radius:16px;border:0;background:var(--soft);box-shadow:inset 0 0 0 2px var(--line),0 4px 0 var(--line);color:var(--blue);display:grid;place-items:center;cursor:pointer;margin-top:16px}
+.pz:active{transform:translateY(3px)}
+.pz svg{width:22px;height:22px}
+.pz[aria-pressed=true] .ps,.pz[aria-pressed=false] .pl{display:none}
+/* A lifeline hint: the bubble turns gold and pops. */
+.ask .msg.hint{background:var(--gold);color:#1a1200;animation:hintpop .45s}
+.ask .msg.hint::before{border-left-color:var(--gold)}
+@keyframes hintpop{0%{transform:scale(1)}40%{transform:scale(1.05)}100%{transform:scale(1)}}
+@keyframes autofill{to{background-size:100% 100%,auto}}
+/* Answer marks: a gold star for right, a red X for wrong, popping up at the corner of the chosen answer. */
+.opts button,#qHe{position:relative}
+.mk{position:absolute;top:-16px;left:-12px;width:38px;height:38px;pointer-events:none;animation:mkpop .5s cubic-bezier(.3,1.6,.5,1) both}
+.mk svg{width:100%;height:100%;display:block}
+.mk.star path{fill:var(--gold);stroke:#fff;stroke-width:1.6;stroke-linejoin:round}
+.mk.x circle{fill:#fff;stroke:var(--bad);stroke-width:2}
+.mk.x path{stroke:var(--bad);stroke-width:2.8;stroke-linecap:round}
+@keyframes mkpop{0%{transform:translateY(10px) scale(0);opacity:0}100%{transform:none;opacity:1}}
+/* The stage marks in the HUD, in place of the streak count. */
+.pill.marks{gap:3px;padding-block:5px}
+.marks i{display:block;width:20px;height:20px}
+.marks i svg{width:100%;height:100%;display:block}
+.marks .star path{fill:var(--gold);stroke:var(--gold2);stroke-width:1;stroke-linejoin:round}
+.marks .x circle{fill:#fff;stroke:var(--bad);stroke-width:2}
+.marks .x path{stroke:var(--bad);stroke-width:2.8;stroke-linecap:round}
+.marks .slot{width:10px;height:10px;margin:5px;border-radius:50%;background:var(--line)}
+.marks i.new{animation:mkpop .5s cubic-bezier(.3,1.6,.5,1) both}

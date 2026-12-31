@@ -41,11 +41,11 @@
 <section id="stage" class="st hide"><div class="lvl" id="lvl">רמת קושי עולה<svg viewBox="0 0 34 20" aria-hidden="true"><path d="M31 18V15M24.500 18V12M18 18V9M11.500 18V5.500M5 18V2" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg></div><div class="map" id="map"></div><div class="num" id="stNum"></div><h2 id="stName"></h2><div class="yr" id="stYear"></div><div class="fact" id="stFact"></div><button class="btn gold" id="stGo">נצא לדרך</button></section>
 
 <section id="game" class="hide">
-  <div class="hud"><span class="pill">שלב <b id="hS"></b><span id="hQ"></span></span><span class="pill" id="pStreak">רצף <b id="hStreak">0</b></span><span class="pill">ניקוד <b id="hScore">0</b></span></div>
+  <div class="hud"><span class="pill">שלב <b id="hS"></b><span id="hQ"></span></span><span class="pill marks" id="pMarks" role="img" aria-label="תשובות בשלב הזה"></span><span class="pill">ניקוד <b id="hScore">0</b></span></div>
   <div class="bar"><i id="timer"></i></div>
   <div class="ask"><div class="av" id="gAv"></div><div class="msg" id="msg" aria-live="polite"></div></div>
   <div class="card"><div class="lbl" id="hCat"></div><div class="he serif" id="qHe"></div><div class="opts" id="opts"></div>
-    <div class="foot"><div class="life" id="life"><button id="lItamar">עצת איתמר</button><button id="lVaad">הוועד גורע שתיים</button><button id="lMilon">אות מן המילון</button></div><button class="btn hide" id="nextBtn">לשאלה הבאה</button></div></div>
+    <div class="foot"><div class="life" id="life"><button id="lItamar">עצת איתמר</button><button id="lVaad">הוועד גורע שתיים</button><button id="lMilon">אות מן המילון</button></div><button class="btn hide" id="nextBtn">לשאלה הבאה</button><button class="pz hide" id="pauseBtn" aria-pressed="false" aria-label="השהיית המעבר האוטומטי" title="השהיית המעבר האוטומטי"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="ps" d="M7 5H10V19H7ZM14 5H17V19H14Z" fill="currentColor"/><path class="pl" d="M17 5V19L6 12Z" fill="currentColor"/></svg></button></div></div>
 </section>
 
 <section id="end" class="res hide">

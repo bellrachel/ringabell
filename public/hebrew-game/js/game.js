@@ -66,17 +66,17 @@ if(un.length<=4)b.forEach(x=>seen.delete(x.he));pk.forEach(x=>seen.add(x.he));re
 /* Where the correct answer sits: each of the 4 positions gets 5 of the 20 questions, with no position 3 times in a row. */
 const spots=k=>{let p;for(let t=0;t<100;t++){p=shuf(Array.from({length:k},(_,i)=>i%4));if(!p.some((v,i)=>i>1&&v===p[i-1]&&v===p[i-2]))break}return p};
 function start(cat){const n=$('#nick').value.trim()||rollNick();if(!nickOk(n))return;$('#nick').value=n;LS.set('hb_nick',n);
-G={cat,qs:deal(cat),pos:spots(20),nick:n,si:0,qi:0,score:0,streak:0,best:0,right:0,letters:[],life:{i:1,v:1,m:1},live:true};$('#hScore').textContent='0';$('#hStreak').textContent='0';$('#pStreak').classList.remove('hot');stage(0)}
+G={cat,qs:deal(cat),pos:spots(20),nick:n,si:0,qi:0,score:0,streak:0,best:0,right:0,letters:[],life:{i:1,v:1,m:1},live:true};$('#hScore').textContent='0';stage(0)}
 $('#again').onclick=()=>start(G?G.cat:'tech');
 
-function stage(i){G.si=i;G.qi=0;const s=STAGES[i];
+function stage(i){G.si=i;G.qi=0;G.marks=[];paintMarks();const s=STAGES[i];
 $('#lvl').classList.toggle('hide',i>0);
 $('#map').innerHTML=STAGES.map((x,j)=>`<div class="node ${j<i?'done':j===i?'now':''}"><b>${j<i?'✓':j+1}</b><span>${x.name}</span></div>`).join('');
-$('#stNum').textContent=CATS[G.cat].name+' · שלב '+(i+1)+' מתוך 5';$('#stName').textContent=s.name;$('#stYear').textContent=s.year;$('#stFact').textContent=s.fact;show('stage');if(i)SFX.fan()}
+$('#stNum').textContent=CATS[G.cat].name;$('#stName').replaceChildren(Object.assign(document.createElement('span'),{className:'sn',textContent:'שלב '+'אבגדה'[i]+'׳'}),s.name);$('#stYear').textContent=s.year;$('#stFact').textContent=s.fact;show('stage');if(i)SFX.fan()}
 $('#stGo').onclick=()=>{show('game');ask()};
 
 function ask(){const x=G.qs[G.si*4+G.qi];G.q=x;G.cur=shuf(x.o);G.cur.splice(G.pos[G.si*4+G.qi],0,x.ans);G.done=false;
-$('#hCat').textContent=CATS[G.cat].name+' · '+STAGES[G.si].name;$('#hS').textContent=(G.si+1)+'/5';$('#hQ').textContent=' · שאלה '+(G.qi+1)+'/4';$('#qHe').textContent=x.he;$('#msg').textContent='מהו שם המותג במקורו?';mood('#gAv','calm');$('#life').classList.remove('hide');$('#nextBtn').classList.add('hide');G.tk=5;
+$('#hCat').textContent=CATS[G.cat].name+' · '+STAGES[G.si].name;$('#hS').textContent=(G.si+1)+'/5';$('#hQ').textContent=' · שאלה '+(G.qi+1)+'/4';$('#qHe').textContent=x.he;$('#msg').textContent='מהו שם המותג במקורו?';$('#msg').classList.remove('hint');mood('#gAv','calm');$('#life').classList.remove('hide');$('#nextBtn').classList.add('hide');G.tk=5;
 $('#opts').innerHTML=G.cur.map((o,i)=>`<button data-i="${i}">${esc(o)}</button>`).join('');
 $$('#opts button').forEach(b=>b.onclick=()=>answer(G.cur[+b.dataset.i],b));
 $('#lItamar').disabled=!G.life.i;$('#lVaad').disabled=!G.life.v;$('#lMilon').disabled=!G.life.m;
@@ -91,20 +91,38 @@ setTimeout(()=>{fx.innerHTML=''},950)}
 function draw(fast){const have=new Set(G.letters);if(fast){const f=FIN.filter(l=>!have.has(l));if(f.length&&Math.random()<.6)return f[Math.random()*f.length|0]}
 const r=AB.filter(l=>!have.has(l));const pool=r.length?r:AB;return pool[Math.random()*pool.length|0]}
 
-function answer(o,btn){if(G.done)return;G.done=true;stopT();const el=performance.now()-G.t0,ok=o===G.q.ans;
-$$('#opts button').forEach(b=>{b.disabled=true;const v=G.cur[+b.dataset.i];if(v===G.q.ans)b.classList.add('ok');else if(v===o)b.classList.add('no')});
+/* A star pops up on a right answer, an X on a wrong one (on the question itself when time ran out). */
+const MK={star:'<svg viewBox="0 0 24 24"><path d="M12 2.500L14.800 8.700L21.500 9.400L16.500 13.900L17.900 20.500L12 17.100L6.100 20.500L7.500 13.900L2.500 9.400L9.200 8.700Z"/></svg>',
+x:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.500"/><path d="M8 8L16 16M16 8L8 16"/></svg>'};
+const mark=(el,ok)=>{const m=document.createElement('span');m.className='mk '+(ok?'star':'x');m.setAttribute('aria-hidden','true');m.innerHTML=MK[ok?'star':'x'];el.append(m)};
+/* The HUD shows this stage's answers in order: a star for each right one, an X for each wrong one, and an empty slot for each question still to come. */
+const paintMarks=()=>{const m=G.marks,ok=m.filter(Boolean).length;$('#pMarks').innerHTML=[0,1,2,3].map(i=>i<m.length?`<i class="${m[i]?'star':'x'}${i===m.length-1?' new':''}">${MK[m[i]?'star':'x']}</i>`:'<i class="slot"></i>').join('');
+$('#pMarks').setAttribute('aria-label',`בשלב הזה: תשובות נכונות ${ok}, שגויות ${m.length-ok}`)};
+function answer(o,btn){if(G.done)return;G.done=true;stopT();$('#msg').classList.remove('hint');const el=performance.now()-G.t0,ok=o===G.q.ans;
+$$('#opts button').forEach(b=>{b.disabled=true;const v=G.cur[+b.dataset.i];if(v===G.q.ans)b.classList.add('ok');else if(v===o)b.classList.add('no')});mark(btn||$('#qHe'),ok);
 if(ok){G.streak++;G.right++;G.best=Math.max(G.best,G.streak);const mult=G.streak>=6?2:G.streak>=3?1.5:1,speed=Math.round(100*Math.max(0,15000-el)/15000);
 const L=draw(el<4000),pts=Math.round((100+speed)*mult)+gv(L);G.letters.push(L);G.score+=pts;
 mood('#gAv','glad');again2($('#gAv'),'hop');SFX.good(G.streak);$('#msg').innerHTML=`<span>${pick('p',PRAISE)}<br>‎+${pts}${mult>1?' · רצף ×'+mult:''}</span><span class="got${FIN.includes(L)?' fin':''}">${L}</span>`;burst(btn,L)}
 else{G.streak=0;mood('#gAv','cross');again2($('#gAv'),'no');SFX.bad();$('#msg').innerHTML=`<span>${o===null?pick('l',LATE):pick('c',SCOLD)}<br><span class="small">התשובה הנכונה: <b dir="ltr">${esc(G.q.ans)}</b></span></span>`}
 $('#life').classList.add('hide');
 const last=G.si===4&&G.qi===3;$('#nextBtn').textContent=last?'לסיכום':G.qi===3?'לשלב הבא':'לשאלה הבאה';
-$('#hScore').textContent=G.score.toLocaleString('he-IL');$('#hStreak').textContent=G.streak;$('#pStreak').classList.toggle('hot',G.streak>=3);$('#nextBtn').classList.remove('hide');$('#nextBtn').focus()}
-$('#nextBtn').onclick=()=>{G.qi++;if(G.qi<4)return ask();if(G.si<4)return stage(G.si+1);end()};
+$('#hScore').textContent=G.score.toLocaleString('he-IL');G.marks.push(ok);paintMarks();$('#nextBtn').classList.remove('hide');$('#nextBtn').focus();autoNext()}
+/* After an answer: the button moves on, and if nobody presses it, it fills up for 30 seconds and moves on by itself.
+   The pause button next to it stops the fill and the timer, and pressing it again resumes from where it stopped. */
+const AUTO=30000;let nT=null,nLeft=0,nAt=0,nG=null;
+const pz=on=>{const p=$('#pauseBtn');p.setAttribute('aria-pressed',on);const t=on?'המשך המעבר האוטומטי':'השהיית המעבר האוטומטי';p.setAttribute('aria-label',t);p.title=t};
+const runAuto=()=>{const b=$('#nextBtn');nAt=Date.now();clearTimeout(nT);b.style.animationPlayState='running';
+nT=setTimeout(()=>{if(G===nG&&!$('#game').classList.contains('hide')&&!b.classList.contains('hide'))b.click()},nLeft)};
+const autoNext=()=>{const b=$('#nextBtn');nG=G;nLeft=AUTO;b.classList.remove('auto');void b.offsetWidth;b.classList.add('auto');$('#pauseBtn').classList.remove('hide');pz(false);runAuto()};
+$('#pauseBtn').onclick=()=>{const b=$('#nextBtn');if($('#pauseBtn').getAttribute('aria-pressed')==='true'){pz(false);runAuto()}
+else{clearTimeout(nT);nLeft=Math.max(0,nLeft-(Date.now()-nAt));b.style.animationPlayState='paused';pz(true)}};
+$('#nextBtn').onclick=()=>{clearTimeout(nT);$('#nextBtn').classList.remove('auto');$('#nextBtn').style.animationPlayState='';$('#pauseBtn').classList.add('hide');G.qi++;if(G.qi<4)return ask();if(G.si<4)return stage(G.si+1);end()};
 
-$('#lItamar').onclick=()=>{if(G.done||!G.life.i)return;G.life.i=0;$('#lItamar').disabled=true;$('#msg').textContent='איתמר לוחש: '+G.q.h};
+/* A hint from a lifeline turns the speech bubble gold and pops it, so the eye goes there. */
+const hint=t=>{const m=$('#msg');m.textContent=t;m.classList.remove('hint');void m.offsetWidth;m.classList.add('hint')};
+$('#lItamar').onclick=()=>{if(G.done||!G.life.i)return;G.life.i=0;$('#lItamar').disabled=true;hint('איתמר לוחש: '+G.q.h)};
 $('#lVaad').onclick=()=>{if(G.done||!G.life.v)return;G.life.v=0;$('#lVaad').disabled=true;const w=shuf(G.q.o).slice(0,2);$$('#opts button').forEach(b=>{if(w.includes(G.cur[+b.dataset.i])){b.disabled=true;b.classList.add('gone')}})};
-$('#lMilon').onclick=()=>{if(G.done||!G.life.m)return;G.life.m=0;$('#lMilon').disabled=true;$('#msg').textContent='המילון נפתח באות '+G.q.ans[0].toUpperCase()};
+$('#lMilon').onclick=()=>{if(G.done||!G.life.m)return;G.life.m=0;$('#lMilon').disabled=true;hint('המילון נפתח באות '+G.q.ans[0].toUpperCase())};
 
 function shelf(letters){const h=new Set(letters);return [...AB,...FIN].map(l=>`<span class="${h.has(l)?'on':''}${FIN.includes(l)?' fin':''}">${l}</span>`).join('')}
 function countUp(n){const e=$('#eScore');if(RM){e.textContent=n.toLocaleString('he-IL');return}const t0=performance.now();const f=t=>{const p=Math.min(1,(t-t0)/1200);e.textContent=Math.round(n*(1-(1-p)**3)).toLocaleString('he-IL');if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
