@@ -157,3 +157,11 @@ footer #law{flex-basis:100%;background:none;border:0;min-height:44px;margin-top:
 .marks .x path{stroke:var(--bad);stroke-width:2.8;stroke-linecap:round}
 .marks .slot{width:10px;height:10px;margin:5px;border-radius:50%;background:var(--line)}
 .marks i.new{animation:mkpop .5s cubic-bezier(.3,1.6,.5,1) both}
+/* A crude nickname: Eliezer's bubble turns red until the nickname is clean. */
+.say.bad{background:var(--bad);color:#fff}
+.say.bad::after{border-left-color:var(--bad)}
+@media(max-width:560px){.say.bad::after{border-left-color:transparent;border-bottom-color:var(--bad)}}
+/* "חדשו בעצמכם": rows for new brands (original name, Hebrew name) and the add button, in the style of the lifeline buttons. */
+.tr .crow{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:10px;align-items:center;margin-bottom:10px}
+.tr .crow .cb{min-width:0;font-weight:800;text-align:left}
+.tr .addb{display:block;margin:4px auto 0;min-height:44px;border-radius:999px;border:2px dashed var(--line);background:#fff;padding:0 16px;font-size:15px;font-weight:700;color:var(--blue);cursor:pointer}

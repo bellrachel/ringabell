@@ -36,7 +36,7 @@ const PRAISE=['כן ירבו דוברים כמותכם!','את זה אני מכ�
 const SCOLD=['ולשם כך החייתי שפה?','איתמר, אל תקשיב להם.','בבית הזה לא טועים כך.','אני נושם עמוק. בעברית.','נו, נו, נו.'];
 const LATE=['המילון נכתב מהר יותר.','שפה שלמה החייתי בזמן הזה.'];
 const nx={};const pick=(k,a)=>{nx[k]=nx[k]===undefined?Math.random()*a.length|0:(nx[k]+1)%a.length;return a[nx[k]]};
-let fT=null;$('#face').onclick=()=>{const [t,m]=pick('s',SAYS);$('#say').textContent=t;mood('#face',m);m==='cross'?SFX.bad():SFX.good(2);clearTimeout(fT);fT=setTimeout(()=>mood('#face','calm'),2200)};
+let fT=null;$('#face').onclick=()=>{const [t,m]=pick('s',SAYS);$('#say').textContent=t;$('#say').classList.remove('bad');mood('#face',m);m==='cross'?SFX.bad():SFX.good(2);clearTimeout(fT);fT=setTimeout(()=>mood('#face','calm'),2200)};
 const ICON={tech:'<path d="M7 7H17V17H7ZM10 10H14V14H10ZM9 3V7M15 3V7M9 17V21M15 17V21M3 9H7M3 15H7M17 9H21M17 15H21"/>',food:'<path d="M4 10Q4 4 12 4Q20 4 20 10ZM3 13H21M4 16H20Q20 20 16 20H8Q4 20 4 16ZM9 7H9.100M13 6.500H13.100M16 8H16.100"/>',fash:'<path d="M8 3L3 6L5 11L7 10V21H17V10L19 11L21 6L16 3Q12 7 8 3Z"/>'};
 /* רקע ואריחי הכותרת */
 $('#bg').innerHTML=Array.from({length:18},(_,i)=>`<span style="right:${(i*5.6+Math.random()*4).toFixed(1)}%;--s:${28+Math.random()*50|0}px;--d:${16+Math.random()*18|0}s;--dl:-${Math.random()*30|0}s">${AB[Math.random()*22|0]}</span>`).join('');
@@ -45,9 +45,11 @@ let ti=0;$('#title').innerHTML=['עברית','שפה','קשה?'].map(w=>`<div cl
 let db=null,uid=null,G=null,tick=null,lastShare='',bCat='tech',bDay='day';
 {const sv=LS.get('hb_nick');$('#nick').value=sv&&!badNick(sv)?sv:rollNick()}
 /* A nickname with a crude word: Eliezer refuses it, and the game doesn't start or send. */
-const nickOk=n=>{if(!badNick(n)){$('#nick').removeAttribute('aria-invalid');return true}$('#nick').setAttribute('aria-invalid','true');
+const nickOk=n=>{if(!badNick(n)){$('#nick').removeAttribute('aria-invalid');$('#say').classList.remove('bad');return true}$('#nick').setAttribute('aria-invalid','true');$('#say').classList.add('bad');
 $('#say').textContent='לא בכינוי כזה! בחרו כינוי נקי, או הגרילו אחד.';mood('#face','cross');SFX.bad();$('#nick').focus();return false};
-$('#roll').onclick=()=>{$('#nick').value=rollNick()};
+$('#roll').onclick=()=>{$('#nick').value=rollNick();clearBad()};
+const SAY0=$('#say').textContent,clearBad=()=>{if($('#say').classList.contains('bad')){$('#say').classList.remove('bad');$('#say').textContent=SAY0;mood('#face','calm')}$('#nick').removeAttribute('aria-invalid')};
+$('#nick').addEventListener('input',()=>{if(!badNick($('#nick').value))clearBad()});
 $('#cats').innerHTML=CK.map(k=>`<button class="cat" data-c="${k}"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]}</svg><span class="t">${CATS[k].name}</span><span class="ex">${CATS[k].ex[0]}</span><span class="en">${CATS[k].ex[1]}</span><span class="play">שחקו</span></button>`).join('');
 $$('#cats .cat').forEach(b=>b.onclick=()=>start(b.dataset.c));
 
@@ -153,24 +155,46 @@ $('#lbNote').textContent=note}
 
 const TRB=['Zoom','Slack','Uber','Airbnb','PayPal','Spotify','Shake Shack','Gymshark'];
 const SAMPLE={Zoom:[['תקריב','צבי מהיר']],Slack:[['רפיון','יעל שנונה']],Uber:[['על־על','שפן סלעים תקני']],Airbnb:[['אוויר, מיטה ובוקר','דוכיפת מילונית']],Gymshark:[['כריש־כושר','קיפוד נלהב']]};
-$('#trForm').innerHTML=TRB.map(b=>`<label><span>${b}</span><input data-b="${b}" maxlength="30" placeholder="השם העברי"></label>`).join('');
-$('#trSend').onclick=async()=>{const items={};$$('#trForm input').forEach(i=>{const v=i.value.trim();if(v)items[i.dataset.b]=v});
+/* Brands: the fixed list, plus up to 4 new brands each player adds. Suggestions and votes are grouped by a lower-case key,
+   so "nike" and "Nike" are one brand; a name that matches the fixed list uses its spelling there. */
+const bkey=b=>String(b||'').trim().replace(/\s+/g,' ').toLowerCase();
+const canon=b=>{b=String(b||'').trim().replace(/\s+/g,' ');return TRB.find(x=>bkey(x)===bkey(b))||b};
+const MAXC=4;
+$('#trForm').innerHTML=TRB.map(b=>`<label><span>${b}</span><input data-b="${b}" maxlength="30" placeholder="השם העברי"></label>`).join('')+
+'<div id="trCustom"></div><button type="button" class="addb" id="trAdd">+ מותג נוסף</button>';
+const addRow=(b='',t='')=>{if($$('#trCustom .crow').length>=MAXC)return;
+$('#trCustom').insertAdjacentHTML('beforeend',`<div class="crow"><input class="cb" dir="ltr" maxlength="30" placeholder="Brand" aria-label="שם המותג המקורי" value="${esc(b)}"><input class="ct" maxlength="30" placeholder="השם העברי" aria-label="השם העברי למותג" value="${esc(t)}"></div>`);
+$('#trAdd').classList.toggle('hide',$$('#trCustom .crow').length>=MAXC)};
+$('#trAdd').onclick=()=>{addRow();const r=$$('#trCustom .cb');r[r.length-1].focus()};
+$('#trSend').onclick=async()=>{const items={};let half=false;$$('#trForm label input').forEach(i=>{const v=i.value.trim();if(v)items[i.dataset.b]=v});
+$$('#trCustom .crow').forEach(r=>{const b=canon(r.querySelector('.cb').value),t=r.querySelector('.ct').value.trim();if(!b&&!t)return;if(!b||!t){half=true;return}items[b]=t});
+if(half){$('#trMsg').textContent='לכל מותג נוסף כתבו גם את שמו המקורי וגם את השם העברי.';return}
 if(!Object.keys(items).length){$('#trMsg').textContent='נא לכתוב לפחות חידוש אחד.';return}
+if(Object.entries(items).some(([b,t])=>badNick(b)||badNick(t))){$('#trMsg').textContent='אחד החידושים אינו הולם. נסחו אותו מחדש.';return}
 const nick=$('#nick').value.trim()||rollNick();if(badNick(nick)){$('#trMsg').textContent='הכינוי שלכם אינו הולם. החליפו אותו במסך הראשי.';return}LS.set('hb_sugg',JSON.stringify(items));
 if(db&&uid){try{await db.collection('sugg').doc(uid).set({nick,items,at:Date.now()});$('#trMsg').textContent='החידושים נשלחו. כעת הצביעו.'}catch(e){$('#trMsg').textContent='השליחה לא צלחה, נסו שנית.'}}
 else $('#trMsg').textContent='נשמר במכשיר זה. ההצבעה המשותפת אינה זמינה כעת.';loadTr()};
 let myVotes={};
 async function loadTr(){let sug=[],votes=[],note='';const mine=jget('hb_sugg');
-if(mine)$$('#trForm input').forEach(i=>{if(mine[i.dataset.b])i.value=mine[i.dataset.b]});
-if(db){try{const [a,b]=await Promise.all([db.collection('sugg').get(),db.collection('votes').get()]);sug=a.docs.map(d=>({id:d.id,...d.data()}));votes=b.docs.map(d=>({id:d.id,...d.data()}));const v=votes.find(x=>x.id===uid);myVotes={};if(v)for(const k of TRB)if(typeof v[k]==='string')myVotes[k]=v[k]}catch(e){note='לא עלה בידינו לטעון את ההצבעה כעת.'}}
-const groups={};for(const s of sug.filter(s=>!badNick(s.nick)))for(const b in (s.items||{}))if(TRB.includes(b))(groups[b]=groups[b]||[]).push({t:s.items[b],n:s.nick,id:s.id});
-let sample=false;if(!sug.length){sample=true;for(const b in SAMPLE)groups[b]=SAMPLE[b].map(([t,n],i)=>({t,n,id:'s'+i}))}
-const tally={};for(const v of votes)for(const b of TRB)if(typeof v[b]==='string'){const k=b+'|'+v[b];tally[k]=(tally[k]||0)+1}
-$('#vb').innerHTML=TRB.filter(b=>groups[b]).map(b=>`<h4>${b}</h4>`+groups[b].map(g=>({...g,c:tally[b+'|'+g.id]||0})).sort((x,y)=>y.c-x.c).map(g=>`<div class="sg"><div><b>${esc(g.t)}</b><div class="by">${esc(g.n)}</div></div><button data-b="${b}" data-id="${esc(g.id)}" class="${myVotes[b]===g.id?'sel':''}">${g.c} קולות</button></div>`).join('')).join('');
-$$('#vb button').forEach(btn=>btn.onclick=()=>vote(btn.dataset.b,btn.dataset.id,sample));
+if(mine){$$('#trForm label input').forEach(i=>{if(mine[i.dataset.b])i.value=mine[i.dataset.b]});$('#trCustom').innerHTML='';$('#trAdd').classList.remove('hide');
+for(const b in mine)if(!TRB.includes(b))addRow(b,mine[b])}
+if(db){try{const [a,b]=await Promise.all([db.collection('sugg').get(),db.collection('votes').get()]);sug=a.docs.map(d=>({id:d.id,...d.data()}));votes=b.docs.map(d=>({id:d.id,v:d.data()||{}}));const v=votes.find(x=>x.id===uid);myVotes={};if(v)for(const k in v.v)if(typeof v.v[k]==='string')myVotes[k]=v.v[k]}catch(e){note='לא עלה בידינו לטעון את ההצבעה כעת.'}}
+const groups={};for(const s of sug.filter(s=>!badNick(s.nick)))for(const b in (s.items||{})){const t=s.items[b];if(typeof t!=='string'||badNick(b)||badNick(t))continue;const k=bkey(b);(groups[k]=groups[k]||{name:canon(b),list:[]}).list.push({t,n:s.nick,id:s.id})}
+let sample=false;if(!sug.length){sample=true;for(const b in SAMPLE)groups[bkey(b)]={name:b,list:SAMPLE[b].map(([t,n],i)=>({t,n,id:'s'+i}))}}
+const tally={};for(const x of votes)for(const k in x.v)if(typeof x.v[k]==='string'){const key=k+'|'+x.v[k];tally[key]=(tally[key]||0)+1}
+const order=[...TRB.map(bkey).filter(k=>groups[k]),...Object.keys(groups).filter(k=>!TRB.some(b=>bkey(b)===k)).sort((x,y)=>groups[y].list.length-groups[x].list.length)];
+$('#vb').innerHTML=order.map(k=>`<h4>${esc(groups[k].name)}</h4>`+groups[k].list.map(g=>({...g,c:tally[k+'|'+g.id]||0})).sort((x,y)=>y.c-x.c).map(g=>`<div class="sg"><div><b>${esc(g.t)}</b><div class="by">${esc(g.n)}</div></div><button data-b="${esc(k)}" data-id="${esc(g.id)}" class="${myVotes[k]===g.id?'sel':''}">${g.c} קולות</button></div>`).join('')).join('');
+$$('#vb button').forEach(btn=>btn.onclick=()=>vote(btn.dataset.b,btn.dataset.id));
 $('#vbNote').textContent=note||(sample?'אלה חידושים לדוגמה, עד שיגיעו הצעות של ממש.':'')}
-async function vote(b,id,sample){if(sample||!db||!uid){$('#vbNote').textContent=sample?'אלה דוגמאות בלבד. שלחו חידוש משלכם כדי לפתוח את ההצבעה.':'ההצבעה המשותפת אינה זמינה כעת.';return}
-try{myVotes={...myVotes,[b]:id};await db.collection('votes').doc(uid).set(myVotes);loadTr()}catch(e){$('#vbNote').textContent='הקול לא נקלט, נסו שנית.'}}
+/* A vote: each player has one vote per brand, stored in a single row keyed by their user id (the database allows one row per user).
+   Pressing the same suggestion again is refused; pressing another suggestion for the same brand moves the vote there.
+   Sample suggestions can be voted on too, so the table works before real suggestions arrive. */
+let voting=false;
+async function vote(b,id){if(!db||!uid){$('#vbNote').textContent='ההצבעה המשותפת אינה זמינה כעת.';return}
+if(myVotes[b]===id){$('#vbNote').textContent='כבר הצבעתם לחידוש הזה. לכל מותג יש קול אחד.';return}
+if(voting)return;voting=true;$$('#vb button').forEach(x=>x.disabled=true);
+try{const moved=!!myVotes[b];myVotes={...myVotes,[b]:id};await db.collection('votes').doc(uid).set(myVotes);await loadTr();$('#vbNote').textContent=moved?'הקול שלכם עבר לחידוש הזה.':'הקול נקלט. תודה!'}
+catch(e){$('#vbNote').textContent='הקול לא נקלט, נסו שנית.';$$('#vb button').forEach(x=>x.disabled=false)}voting=false}
 
 openStore().then(s=>{if(!s)return;db=s.db;uid=s.uid;if(!$('#board').classList.contains('hide'))loadBoard();if(!$('#tr').classList.contains('hide'))loadTr()});
 if(CONFIG.contactUrl){const a=document.createElement('a');a.href=CONFIG.contactUrl;a.textContent='ליצירת קשר';$('#lawContact').append(' ',a)}
