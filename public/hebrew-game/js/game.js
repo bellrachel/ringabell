@@ -24,7 +24,8 @@ const mood=(id,m)=>{$(id+' .eby').dataset.m=m};
 const again2=(e,c)=>{e.classList.remove(c);void e.offsetWidth;e.classList.add(c)};
 /* צלילים */
 let AC=null,muted=LS.get('hb_mute')==='1';
-const tone=(f,d=.15,w='triangle',at=0,v=.15)=>{if(muted)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const o=AC.createOscillator(),n=AC.createGain(),t=AC.currentTime+at;o.type=w;o.frequency.value=f;n.gain.setValueAtTime(v,t);n.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(n);n.connect(AC.destination);o.start(t);o.stop(t+d)}catch(e){}};
+/* On iPhone, Safari silences Web Audio when the ringer switch is on silent. The "playback" session plays the game's sounds anyway (iOS 16.4+); the mute button still silences them. */
+const tone=(f,d=.15,w='triangle',at=0,v=.15)=>{if(muted)return;try{if(navigator.audioSession&&navigator.audioSession.type!=='playback')navigator.audioSession.type='playback';AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const o=AC.createOscillator(),n=AC.createGain(),t=AC.currentTime+at;o.type=w;o.frequency.value=f;n.gain.setValueAtTime(v,t);n.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(n);n.connect(AC.destination);o.start(t);o.stop(t+d)}catch(e){}};
 const SFX={tap:()=>tone(520,.07,'triangle',0,.09),good:s=>{const b=440*Math.pow(1.0595,Math.min(s,12));tone(b,.16);tone(b*1.26,.18,'triangle',.08);tone(b*1.5,.28,'triangle',.16)},bad:()=>{tone(175,.22,'sawtooth',0,.09);tone(125,.32,'sawtooth',.12,.09)},tick:()=>tone(900,.05,'square',0,.04),fan:()=>[523,659,784,1047].forEach((f,i)=>tone(f,.28,'triangle',i*.1))};
 const paintMute=()=>{const b=$('#mute');b.setAttribute('aria-pressed',muted)};paintMute();
 $('#mute').onclick=()=>{muted=!muted;LS.set('hb_mute',muted?'1':'0');paintMute();if(!muted)SFX.good(1)};
